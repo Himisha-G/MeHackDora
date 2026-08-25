@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivityZoneRouteImport } from './routes/activity-zone'
+import { Route as ColoringRouteImport } from './routes/coloring'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as FriendbotRouteImport } from './routes/friendbot'
 import { Route as GuidebotRouteImport } from './routes/guidebot'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const ActivityZoneRoute = ActivityZoneRouteImport.update({
   id: '/activity-zone',
   path: '/activity-zone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ColoringRoute = ColoringRouteImport.update({
+  id: '/coloring',
+  path: '/coloring',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConnectRoute = ConnectRouteImport.update({
@@ -44,6 +50,7 @@ const GuidebotRoute = GuidebotRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activity-zone': typeof ActivityZoneRoute
+  '/coloring': typeof ColoringRoute
   '/connect': typeof ConnectRoute
   '/friendbot': typeof FriendbotRoute
   '/guidebot': typeof GuidebotRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activity-zone': typeof ActivityZoneRoute
+  '/coloring': typeof ColoringRoute
   '/connect': typeof ConnectRoute
   '/friendbot': typeof FriendbotRoute
   '/guidebot': typeof GuidebotRoute
@@ -59,19 +67,33 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/activity-zone': typeof ActivityZoneRoute
+  '/coloring': typeof ColoringRoute
   '/connect': typeof ConnectRoute
   '/friendbot': typeof FriendbotRoute
   '/guidebot': typeof GuidebotRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/activity-zone' | '/connect' | '/friendbot' | '/guidebot'
+  fullPaths:
+    | '/'
+    | '/activity-zone'
+    | '/coloring'
+    | '/connect'
+    | '/friendbot'
+    | '/guidebot'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/activity-zone' | '/connect' | '/friendbot' | '/guidebot'
+  to:
+    | '/'
+    | '/activity-zone'
+    | '/coloring'
+    | '/connect'
+    | '/friendbot'
+    | '/guidebot'
   id:
     | '__root__'
     | '/'
     | '/activity-zone'
+    | '/coloring'
     | '/connect'
     | '/friendbot'
     | '/guidebot'
@@ -80,6 +102,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivityZoneRoute: typeof ActivityZoneRoute
+  ColoringRoute: typeof ColoringRoute
   ConnectRoute: typeof ConnectRoute
   FriendbotRoute: typeof FriendbotRoute
   GuidebotRoute: typeof GuidebotRoute
@@ -99,6 +122,13 @@ declare module '@tanstack/react-router' {
       path: '/activity-zone'
       fullPath: '/activity-zone'
       preLoaderRoute: typeof ActivityZoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/coloring': {
+      id: '/coloring'
+      path: '/coloring'
+      fullPath: '/coloring'
+      preLoaderRoute: typeof ColoringRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/connect': {
@@ -128,6 +158,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivityZoneRoute: ActivityZoneRoute,
+  ColoringRoute: ColoringRoute,
   ConnectRoute: ConnectRoute,
   FriendbotRoute: FriendbotRoute,
   GuidebotRoute: GuidebotRoute,

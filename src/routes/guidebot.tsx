@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import treehouseAsset from "@/assets/treehouse.jpg";
 
-const GUIDE_API = import.meta.env.VITE_GUIDE_API_URL ?? "http://127.0.0.1:8000";
+const GUIDE_API = import.meta.env.VITE_GUIDE_API_URL ?? "http://localhost:8000";
 
 
 export const Route = createFileRoute("/guidebot")({
@@ -562,7 +562,7 @@ function GuideBotWorld() {
 
       setMessages([...updatedMessages, newBotMessage]);
     } catch (error) {
-      console.error("GuideBot API error:", error);
+      console.error("Chat API Error:", error);
       const errorBotMessage: ChatMessage = {
         id: crypto.randomUUID(),
         role: "them",

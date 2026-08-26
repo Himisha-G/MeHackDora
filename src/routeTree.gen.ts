@@ -15,6 +15,7 @@ import { Route as ColoringRouteImport } from './routes/coloring'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as FriendbotRouteImport } from './routes/friendbot'
 import { Route as GuidebotRouteImport } from './routes/guidebot'
+import { Route as NotesRouteImport } from './routes/notes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const GuidebotRoute = GuidebotRouteImport.update({
   path: '/guidebot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotesRoute = NotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/connect': typeof ConnectRoute
   '/friendbot': typeof FriendbotRoute
   '/guidebot': typeof GuidebotRoute
+  '/notes': typeof NotesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/connect': typeof ConnectRoute
   '/friendbot': typeof FriendbotRoute
   '/guidebot': typeof GuidebotRoute
+  '/notes': typeof NotesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +79,7 @@ export interface FileRoutesById {
   '/connect': typeof ConnectRoute
   '/friendbot': typeof FriendbotRoute
   '/guidebot': typeof GuidebotRoute
+  '/notes': typeof NotesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +90,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/friendbot'
     | '/guidebot'
+    | '/notes'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/friendbot'
     | '/guidebot'
+    | '/notes'
   id:
     | '__root__'
     | '/'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/friendbot'
     | '/guidebot'
+    | '/notes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +118,7 @@ export interface RootRouteChildren {
   ConnectRoute: typeof ConnectRoute
   FriendbotRoute: typeof FriendbotRoute
   GuidebotRoute: typeof GuidebotRoute
+  NotesRoute: typeof NotesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidebotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notes': {
+      id: '/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof NotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectRoute: ConnectRoute,
   FriendbotRoute: FriendbotRoute,
   GuidebotRoute: GuidebotRoute,
+  NotesRoute: NotesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

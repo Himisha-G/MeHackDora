@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, Brush } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, BookOpen, Brush } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { WorldShell } from "@/components/village/WorldShell";
+
+import activityZoneBg from "@/assets/activityzone-bg.png";
 
 export const Route = createFileRoute("/activity-zone")({
   head: () => ({
@@ -10,87 +11,410 @@ export const Route = createFileRoute("/activity-zone")({
       {
         name: "description",
         content:
-          "A playful island with a library and a doodle-and-coloring corner.",
+          "A quiet corner of Ananda for reading, coloring and gentle creative activities.",
       },
       { property: "og:title", content: "ActivityZone — Ananda" },
       {
         property: "og:description",
-        content: "Library and doodles — pick what your mind needs.",
+        content: "Library of your thoughts and coloring with a stranger.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+
   component: ActivityZoneWorld,
 });
 
+/* ===============================================================
+   ACTIVITY TYPE
+   =============================================================== */
+
 type Activity = {
   title: string;
-  emoji: string;
+  subtitle: string;
   icon: LucideIcon;
-  text: string;
-  href?: string;
-  comingSoon?: boolean;
+  href: "/notes" | "/coloring";
 };
 
-const ACTIVITIES: Activity[] = [
-  {
-    title: "Library",
-    emoji: "📚",
-    icon: BookOpen,
-    text: "Short reads, stories and calming explainers you can finish in one sitting.",
-    comingSoon: true,
-  },
-  {
-    title: "Doodle & Coloring",
-    emoji: "🎨",
-    icon: Brush,
-    text: "Low-pressure creative challenges — colour, scribble, no rules.",
-    href: "/coloring",
-  },
-];
+/* ===============================================================
+   ACTIVITIES
+   ---------------------------------------------------------------
+   Named constants instead of an indexed array — avoids the
+   `Activity | undefined` type you'd get from ACTIVITIES[0] /
+   ACTIVITIES[1] under strict indexed-access settings, since we
+   only ever have exactly these two signs.
+   =============================================================== */
+
+const LIBRARY_ACTIVITY: Activity = {
+  title: "Library",
+  subtitle: "of your thoughts",
+  icon: BookOpen,
+  href: "/notes",
+};
+
+const COLORING_ACTIVITY: Activity = {
+  title: "Coloring",
+  subtitle: "color with a stranger",
+  icon: Brush,
+  href: "/coloring",
+};
+
+/* ===============================================================
+   ACTIVITY ZONE
+   =============================================================== */
 
 function ActivityZoneWorld() {
-  return (
-    <WorldShell
-      title="The ActivityZone"
-      subtitle="The domed house on the blossom terrace, full of small things that make a day lighter."
-      accent="lilac"
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        {ACTIVITIES.map((a, i) => {
-          const card = (
-            <article
-              key={a.title}
-              className="village-rise group rounded-3xl border border-border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-              style={{ animationDelay: `${i * 90}ms` }}
-            >
-              <div className="flex items-center gap-3">
-                <span className="grid size-11 place-items-center rounded-2xl bg-village-lilac/25 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
-                  <a.icon className="size-5 text-village-ink" />
-                </span>
-                <h2 className="font-display text-xl font-bold text-foreground">
-                  {a.title} <span aria-hidden>{a.emoji}</span>
-                </h2>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {a.text}
-              </p>
-              <p className="mt-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                {a.comingSoon ? "Coming to this world soon" : "Open"}
-              </p>
-            </article>
-          );
+  const navigate = useNavigate();
 
-          return a.href ? (
-            <Link key={a.title} to={a.href} className="block">
-              {card}
-            </Link>
-          ) : (
-            card
-          );
-        })}
+  return (
+    <main className="relative min-h-screen w-full overflow-hidden bg-[#073f47]">
+      {/* =========================================================
+          FULL SCREEN BACKGROUND
+      ========================================================= */}
+
+      <div
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `url(${activityZoneBg})`,
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Very subtle dark overlay for readability */}
+      <div className="fixed inset-0 bg-black/10" aria-hidden="true" />
+
+      {/* =========================================================
+          CONTENT
+      ========================================================= */}
+
+      <div className="relative z-10 min-h-screen w-full">
+        {/* =======================================================
+            BACK TO VILLAGE
+        ======================================================= */}
+
+        <div className="absolute left-6 top-6 z-30 sm:left-10 sm:top-8">
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/" })}
+            className="
+              group
+              inline-flex
+              items-center
+              gap-2
+              rounded-full
+              border
+              border-white/40
+              bg-white/85
+              px-5
+              py-2.5
+              font-display
+              text-sm
+              font-semibold
+              text-slate-900
+              shadow-[0_5px_20px_rgba(0,0,0,0.18)]
+              backdrop-blur-md
+              transition-all
+              duration-300
+              hover:-translate-y-0.5
+              hover:bg-white
+              hover:shadow-[0_8px_25px_rgba(0,0,0,0.25)]
+            "
+          >
+            <ArrowLeft
+              className="
+                size-4
+                transition-transform
+                duration-300
+                group-hover:-translate-x-1
+              "
+            />
+
+            <span>Back to the village</span>
+          </button>
+        </div>
+
+        {/* =======================================================
+            ACTIVITY SIGNS
+        ======================================================= */}
+
+        <div className="relative min-h-screen w-full">
+          {/* LIBRARY */}
+
+          <ActivitySign
+            activity={LIBRARY_ACTIVITY}
+            position="left"
+            onClick={() => navigate({ to: LIBRARY_ACTIVITY.href })}
+          />
+
+          {/* COLORING */}
+
+          <ActivitySign
+            activity={COLORING_ACTIVITY}
+            position="right"
+            onClick={() => navigate({ to: COLORING_ACTIVITY.href })}
+          />
+        </div>
       </div>
-    </WorldShell>
+    </main>
+  );
+}
+
+/* ===============================================================
+   ACTIVITY SIGN
+   =============================================================== */
+
+function ActivitySign({
+  activity,
+  position,
+  onClick,
+}: {
+  activity: Activity;
+  position: "left" | "right";
+  onClick: () => void;
+}) {
+  const Icon = activity.icon;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`${activity.title} — ${activity.subtitle}`}
+      className={`
+        group
+        absolute
+        z-20
+        flex
+        flex-col
+        items-center
+        transition-all
+        duration-500
+
+        ${
+          position === "left"
+            ? `
+              left-[16%]
+              top-[38%]
+
+              sm:left-[18%]
+              sm:top-[36%]
+
+              lg:left-[21%]
+              lg:top-[37%]
+            `
+            : `
+              right-[16%]
+              top-[38%]
+
+              sm:right-[18%]
+              sm:top-[36%]
+
+              lg:right-[21%]
+              lg:top-[37%]
+            `
+        }
+      `}
+    >
+      {/* =========================================================
+          DARK HOME-PAGE STYLE SIGN
+      ========================================================= */}
+
+      <div
+        className="
+          relative
+          flex
+          items-center
+          justify-center
+          gap-1
+          rounded-full
+          border
+          border-white/30
+          bg-slate-800/90
+          px-6
+          py-2.5
+          shadow-[0_7px_25px_rgba(0,0,0,0.28)]
+          backdrop-blur-md
+          transition-all
+          duration-300
+          group-hover:-translate-y-1
+          group-hover:scale-105
+          group-hover:bg-slate-800
+          group-hover:shadow-[0_12px_32px_rgba(0,0,0,0.35)]
+        "
+      >
+        {/* Soft glow */}
+
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            inset-0
+            rounded-full
+            bg-white/10
+            opacity-0
+            blur-md
+            transition-opacity
+            duration-300
+            group-hover:opacity-100
+          "
+        />
+
+        {/* TITLE */}
+
+        <span
+          className="
+            relative
+            font-display
+            text-base
+            font-bold
+            tracking-wide
+            text-white
+            drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)]
+            sm:text-lg
+          "
+        >
+          {activity.title}
+        </span>
+
+        {/* STAR */}
+
+        <span
+          aria-hidden="true"
+          className="
+            relative
+            ml-1
+            text-sm
+            text-white/90
+            transition-transform
+            duration-300
+            group-hover:rotate-12
+          "
+        >
+          ✦
+        </span>
+      </div>
+
+      {/* =========================================================
+          CONNECTOR
+      ========================================================= */}
+
+      <div
+        aria-hidden="true"
+        className="
+          h-3
+          w-px
+          bg-white/60
+          shadow-[0_0_5px_rgba(255,255,255,0.5)]
+        "
+      />
+
+      {/* =========================================================
+          LIGHT BLUE CIRCLE
+      ========================================================= */}
+
+      <div
+        className="
+          relative
+          grid
+          size-[68px]
+          place-items-center
+          rounded-full
+
+          border-[4px]
+          border-sky-100
+
+          bg-sky-200
+
+          shadow-[0_8px_28px_rgba(0,0,0,0.32)]
+
+          transition-all
+          duration-300
+
+          group-hover:scale-110
+          group-hover:rotate-3
+          group-hover:border-sky-50
+          group-hover:bg-sky-100
+          group-hover:shadow-[0_12px_35px_rgba(0,0,0,0.4)]
+
+          sm:size-[76px]
+        "
+      >
+        {/* Inner glass effect */}
+
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            inset-[3px]
+            rounded-full
+            border
+            border-white/40
+            bg-white/10
+          "
+        />
+
+        {/* ICON */}
+
+        <Icon
+          className="
+            relative
+            z-10
+            size-7
+            text-slate-800
+            transition-transform
+            duration-300
+            group-hover:scale-110
+            sm:size-8
+          "
+          strokeWidth={2}
+        />
+
+        {/* Small shine */}
+
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            left-2
+            top-2
+            size-4
+            rounded-full
+            bg-white/50
+            blur-[2px]
+            opacity-70
+            transition-opacity
+            duration-300
+            group-hover:opacity-100
+          "
+        />
+      </div>
+
+      {/* =========================================================
+          SUBTITLE
+      ========================================================= */}
+
+      <span
+        className="
+          mt-3
+          max-w-[150px]
+          text-center
+          font-display
+          text-xs
+          font-medium
+          italic
+          leading-relaxed
+          text-white/90
+          drop-shadow-[0_2px_5px_rgba(0,0,0,0.7)]
+          transition-all
+          duration-300
+          group-hover:text-white
+        "
+      >
+        {activity.subtitle}
+      </span>
+    </button>
   );
 }

@@ -1,401 +1,600 @@
-import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  Bot,
+  BookOpen,
   HeartHandshake,
-  Sparkle,
+  MessageCircleHeart,
+  Palette,
+  Sparkles,
   Users,
-  Leaf,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Fireflies } from "./Fireflies";
 
-type Feature = {
-  to: string;
-  label: string;
-  tagline: string;
-  blurb: string;
-  icon: LucideIcon;
-  tone: "gold" | "mint" | "lilac" | "rose";
-  items: string[];
+type FeatureSectionsProps = {
+  activeIsland: string | null;
+  onActiveIslandChange: (island: string | null) => void;
 };
 
-const FEATURES: Feature[] = [
+const features = [
   {
-    to: "/guidebot",
-    label: "GuideBot",
-    tagline: "THE LANTERN COTTAGE",
-    blurb:
-      "A steady companion for the heavier days. Ask anything, get grounding steps, gentle reframes and calming guidance whenever you need it.",
-    icon: Bot,
+    id: "guidebot",
+    eyebrow: "WHEN YOU NEED TO BE UNDERSTOOD",
+    title: "A place to put your feelings into words.",
+    description:
+      "GuideBot listens without judgment, validates what you're feeling, and helps you understand what might be weighing on you — then gently guides you toward what you can do next.",
+    tagline: "Talk it out. Understand it. Take the next step.",
+    icon: MessageCircleHeart,
     tone: "mint",
-    items: [
-      "Grounding exercises",
-      "Gentle advice",
-      "Coping toolkits",
-      "Always awake",
-    ],
   },
   {
-    to: "/friendbot",
-    label: "FriendBot",
-    tagline: "The cosy porch",
-    blurb:
-      "No fixing, no advice — just a warm friend who listens. Vent, ramble, celebrate or sit in silence with someone who is happy you came by.",
+    id: "friendbot",
+    eyebrow: "WHEN YOU DON'T NEED ADVICE",
+    title: "Sometimes you just need a friend.",
+    description:
+      "When you're tired of being told to look on the bright side, you don't need another lecture. You need someone to yap with, laugh with, complain to, or simply sit beside you.",
+    tagline: "No fixing. No lectures. Just a little company.",
     icon: HeartHandshake,
     tone: "rose",
-    items: [
-      "Pure listening",
-      "Zero judgement",
-      "Daily check-ins",
-      "Cheerful company",
-    ],
   },
   {
-    to: "/activity-zone",
-    label: "ActivityZone",
-    tagline: "The domed workshop",
-    blurb:
-      "A little village workshop of soothing things to do with your hands, breath and imagination when the mind needs somewhere to go.",
-    icon: Sparkle,
+    id: "activity",
+    eyebrow: "WHEN YOU NEED A LITTLE DISTRACTION",
+    title: "Make something. Write something. Feel something.",
+    description:
+      "Sometimes the easiest way to make space in your mind is to put something else onto the page.",
+    tagline: "A little space for your thoughts and your creativity.",
+    icon: Palette,
     tone: "lilac",
-    items: [
-      "Library of calm reads",
-      "Writing & journaling",
-      "Doodle & colouring challenges",
-      "Yoga & light stretches",
-      "Mindfulness & gratitude",
-    ],
   },
   {
-    to: "/connect",
-    label: "Connect",
-    tagline: "The lantern pagoda",
-    blurb:
-      "Where villagers gather. Share how your day went, read someone else's story and remember that nobody here is doing this alone.",
+    id: "connect",
+    eyebrow: "WHEN YOU CRAVE REAL CONNECTION",
+    title: "Somewhere out there, someone gets it.",
+    description:
+      "Sometimes what we really need isn't an AI, an activity, or advice. It's another human being.",
+    tagline:
+      "No names. No profiles. No pretending. Just two humans talking.",
     icon: Users,
-    tone: "gold",
-    items: ["Village chat", "Share your day", "Kind replies", "Found company"],
+    tone: "amber",
   },
 ];
 
-const toneBits: Record<
-  Feature["tone"],
-  {
-    glow: string;
-    chip: string;
-    text: string;
-    bg: string;
-    border: string;
-    shadow: string;
+function toneClasses(tone: string) {
+  switch (tone) {
+    case "mint":
+      return {
+        icon: "bg-emerald-100/10 text-emerald-200 border-emerald-200/20",
+        glow: "bg-emerald-300/10",
+      };
+
+    case "rose":
+      return {
+        icon: "bg-rose-100/10 text-rose-200 border-rose-200/20",
+        glow: "bg-rose-300/10",
+      };
+
+    case "lilac":
+      return {
+        icon: "bg-violet-100/10 text-violet-200 border-violet-200/20",
+        glow: "bg-violet-300/10",
+      };
+
+    case "amber":
+      return {
+        icon: "bg-amber-100/10 text-amber-200 border-amber-200/20",
+        glow: "bg-amber-300/10",
+      };
+
+    default:
+      return {
+        icon: "bg-white/10 text-white border-white/20",
+        glow: "bg-white/5",
+      };
   }
-> = {
-  gold: {
-    glow: "from-village-gold/30",
-    chip: "bg-village-gold/90 text-village-ink",
-    text: "text-village-gold",
-    bg: "bg-village-gold",
-    border: "border-village-gold/50",
-    shadow: "shadow-[0_0_15px_var(--color-village-gold)]",
-  },
-  mint: {
-    glow: "from-village-mint/30",
-    chip: "bg-village-mint/90 text-village-ink",
-    text: "text-village-mint",
-    bg: "bg-village-mint",
-    border: "border-village-mint/50",
-    shadow: "shadow-[0_0_15px_var(--color-village-mint)]",
-  },
-  lilac: {
-    glow: "from-village-lilac/30",
-    chip: "bg-village-lilac/90 text-village-ink",
-    text: "text-village-lilac",
-    bg: "bg-village-lilac",
-    border: "border-village-lilac/50",
-    shadow: "shadow-[0_0_15px_var(--color-village-lilac)]",
-  },
-  rose: {
-    glow: "from-village-rose/30",
-    chip: "bg-village-rose/90 text-village-ink",
-    text: "text-village-rose",
-    bg: "bg-village-rose",
-    border: "border-village-rose/50",
-    shadow: "shadow-[0_0_15px_var(--color-village-rose)]",
-  },
-};
-
-function Reveal({
-  children,
-  delay = 0,
-}: {
-  children: React.ReactNode;
-  delay?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        shown ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-      }`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
 }
 
 export function FeatureSections({
   activeIsland,
   onActiveIslandChange,
-}: {
-  activeIsland?: string | null;
-  onActiveIslandChange?: (id: string | null) => void;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isJourneyVisible, setIsJourneyVisible] = useState(false);
-
-  useEffect(() => {
-    if (!onActiveIslandChange) return;
-
-    // Observer for setting active island
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const id = entry.target.getAttribute("data-feature-id");
-            if (id) onActiveIslandChange(id);
-          }
-        });
-      },
-      { threshold: 0.55 }, // triggers when slightly more than half of the card is visible
-    );
-
-    document.querySelectorAll("[data-feature-id]").forEach((el) => {
-      observer.observe(el);
-    });
-
-    // Observer to show/hide the progress UI only when in the features section
-    const containerObserver = new IntersectionObserver(
-      ([entry]) => {
-        setIsJourneyVisible(entry.isIntersecting);
-      },
-      { threshold: 0, rootMargin: "-10% 0px -10% 0px" },
-    );
-
-    if (containerRef.current) {
-      containerObserver.observe(containerRef.current);
-    }
-
-    return () => {
-      observer.disconnect();
-      containerObserver.disconnect();
-    };
-  }, [onActiveIslandChange]);
-
-  const activeIndex = activeIsland
-    ? FEATURES.findIndex((f) => f.to === activeIsland)
-    : -1;
-  const activeFeature = FEATURES[activeIndex];
-
+}: FeatureSectionsProps) {
   return (
-    <section
-      id="features"
-      ref={containerRef}
-      className="relative pb-24 overflow-hidden bg-gradient-to-b from-[#0f111a] via-[#0f1f1a] to-[#120c1d]"
-    >
-      {/* ambient stars / dust */}
-      <div
-        className="absolute inset-0 opacity-[0.04] pointer-events-none mix-blend-screen"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at center, #ffffff 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
+    <section className="relative overflow-hidden bg-village-ink text-village-cream">
+      {/* =========================================================
+          INTRODUCTION
+          ========================================================= */}
+      <section className="relative px-6 pb-24 pt-24 sm:px-10 sm:pb-32 sm:pt-32">
+        {/* Small ambient glow */}
+        <div
+          className="
+            pointer-events-none
+            absolute
+            left-1/2
+            top-0
+            h-[500px]
+            w-[700px]
+            -translate-x-1/2
+            rounded-full
+            bg-violet-300/[0.035]
+            blur-3xl
+          "
+          aria-hidden
+        />
 
-      {/* Ambient Fireflies */}
-      <div className="absolute inset-0 opacity-30 pointer-events-none z-0">
-        <Fireflies />
-      </div>
-
-      {/* soft fade from the artwork into the story below */}
-      <div
-        className="pointer-events-none h-32 bg-gradient-to-b from-village-ink to-transparent relative z-10"
-        aria-hidden
-      />
-
-      {/* Journey Progress UI */}
-      <div
-        className={`sticky top-0 z-40 w-full bg-village-ink/90 backdrop-blur-md border-b border-village-cream/5 py-3 lg:bg-transparent lg:border-none lg:fixed lg:top-1/2 lg:-translate-y-1/2 lg:left-6 lg:w-32 xl:left-12 lg:h-auto flex flex-col items-center transition-all duration-700 pointer-events-none ${isJourneyVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4 lg:translate-y-4"}`}
-      >
-        <div className="flex lg:flex-col items-center gap-4 lg:gap-8 relative">
-          {/* Glowing magic trail connecting line */}
-          <div className="absolute top-1/2 left-2 right-2 h-[2px] bg-gradient-to-r from-transparent via-village-cream/30 to-transparent blur-[0.5px] lg:w-[2px] lg:h-[80%] lg:bg-gradient-to-b lg:left-1/2 lg:top-[10%] -z-10" />
-
-          {/* Faint ambient leaves along the trail (desktop only) */}
-          <div className="absolute hidden lg:block inset-0 pointer-events-none opacity-20 -z-20">
-            <Leaf
-              className="absolute -left-4 top-[15%] size-6 text-village-mint -rotate-45"
-              strokeWidth={1}
-            />
-            <Leaf
-              className="absolute -right-5 top-[40%] size-5 text-village-rose rotate-12"
-              strokeWidth={1}
-            />
-            <Leaf
-              className="absolute -left-5 top-[65%] size-7 text-village-lilac -rotate-12"
-              strokeWidth={1}
-            />
-            <Leaf
-              className="absolute -right-4 top-[85%] size-4 text-village-gold rotate-45"
-              strokeWidth={1}
-            />
+        <div className="relative mx-auto max-w-4xl text-center">
+          <div
+            className="
+              mb-6
+              inline-flex
+              items-center
+              gap-2
+              rounded-full
+              border
+              border-village-cream/15
+              bg-village-cream/[0.06]
+              px-4
+              py-2
+              text-[11px]
+              font-semibold
+              uppercase
+              tracking-[0.18em]
+              text-village-cream/75
+            "
+          >
+            <Sparkles className="size-3.5" />
+            Why Ananda exists
           </div>
 
-          {FEATURES.map((f, i) => {
-            const isReached = activeIndex >= i;
-            const bits = toneBits[f.tone];
-            return (
-              <div
-                key={f.to}
-                className={`size-2.5 rounded-full transition-all duration-700 ease-out z-10 ${isReached ? bits.bg : "bg-village-cream/20"} ${activeIsland === f.to ? "animate-pulse" : ""}`}
-                style={{
-                  boxShadow: isReached
-                    ? `0 0 12px 2px var(--color-${f.tone === "gold" ? "village-gold" : "village-" + f.tone})`
-                    : "none",
-                  transform: activeIsland === f.to ? "scale(1.4)" : "scale(1)",
-                }}
-              />
-            );
-          })}
-        </div>
-        <div className="mt-2 lg:mt-8 font-display text-[10px] uppercase tracking-widest text-village-cream/60 h-4 transition-all duration-300">
-          {activeFeature ? `Exploring ${activeFeature.label}` : ""}
-        </div>
-      </div>
-
-      <div className="mx-auto w-full max-w-5xl px-5 lg:pl-32">
-        <Reveal>
-          <div className="text-center lg:text-left lg:ml-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-village-cream/25 bg-village-cream/10 px-4 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-village-cream/85 uppercase backdrop-blur-sm">
-              <Sparkle className="size-3.5" /> Four islands, four kinds of
-              comfort
+          <h2
+            className="
+              font-display
+              text-4xl
+              font-extrabold
+              leading-[1.08]
+              tracking-tight
+              text-village-cream
+              sm:text-5xl
+              lg:text-6xl
+            "
+          >
+            Sometimes, you don't need
+            <span className="block text-village-cream/65">
+              to fix anything.
             </span>
-            <h2 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-village-cream sm:text-5xl">
-              Wander a little further
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm text-village-cream/75 sm:text-base mx-auto lg:mx-0">
-              Every cottage in the village holds something small and kind.
-              Here&apos;s what waits behind each door.
+          </h2>
+
+          <div className="mx-auto mt-8 max-w-2xl space-y-5 text-base leading-8 text-village-cream/65 sm:text-lg">
+            <p>
+              We asked people what they do when they're sad, overwhelmed, or
+              simply tired from life.
+            </p>
+
+            <p>
+              Surprisingly, many told us they sleep — not because they're
+              tired, but because sleep feels like an escape.
+            </p>
+
+            <p>
+              Others told us they just wanted someone to talk to. Someone who
+              wouldn't judge, lecture, or try to fix them. Someone who would
+              simply understand.
+            </p>
+
+            <p className="font-medium text-village-cream/85">
+              So we built Ananda.
             </p>
           </div>
-        </Reveal>
-
-        <div className="mt-14 space-y-12">
-          {FEATURES.map((f, i) => {
-            const bits = toneBits[f.tone];
-            const isActive = activeIsland === f.to;
-
-            return (
-              <div key={f.to} data-feature-id={f.to} className="scroll-m-32">
-                <Reveal delay={i * 60}>
-                  <Link
-                    to={f.to}
-                    className={`group relative block overflow-hidden rounded-[2rem] border ${isActive ? bits.border : "border-village-cream/10"} bg-village-ink/40 p-6 backdrop-blur-xl transition-all duration-700 hover:-translate-y-1 hover:bg-village-ink/50 sm:p-9`}
-                    style={{
-                      boxShadow: isActive
-                        ? `0 0 20px -5px var(--color-${f.tone === "gold" ? "village-gold" : "village-" + f.tone})`
-                        : "none",
-                    }}
-                  >
-                    {/* Active State Background Emphasis */}
-                    <div
-                      className={`pointer-events-none absolute inset-0 bg-gradient-to-tr ${bits.glow} to-transparent opacity-0 transition-opacity duration-1000 ${isActive ? "opacity-30" : ""}`}
-                      aria-hidden
-                    />
-
-                    <div
-                      className={`pointer-events-none absolute -right-16 -top-24 size-64 rounded-full bg-gradient-to-b ${bits.glow} to-transparent blur-2xl transition-opacity duration-500 ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100 sm:opacity-70"}`}
-                      aria-hidden
-                    />
-
-                    <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
-                      <span
-                        className={`${isActive ? "village-bob" : "village-float"} grid size-14 shrink-0 place-items-center rounded-2xl ${bits.chip} transition-all duration-700 ${isActive ? bits.shadow : "shadow-[var(--glow-warm)]"}`}
-                      >
-                        <f.icon className="size-7" strokeWidth={2.3} />
-                      </span>
-
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={`font-display text-xs tracking-[0.2em] uppercase ${bits.text}`}
-                        >
-                          {f.tagline}
-                        </p>
-                        <h3 className="mt-1 font-display text-2xl font-extrabold text-village-cream sm:text-3xl">
-                          {f.label}
-                        </h3>
-                        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-village-cream/75 sm:text-base">
-                          {f.blurb}
-                        </p>
-
-                        <ul className="mt-5 flex flex-wrap gap-2">
-                          {f.items.map((item) => (
-                            <li
-                              key={item}
-                              className="rounded-full px-3 py-1 text-[11px] font-medium tracking-wide transition-colors duration-500"
-                              style={{
-                                backgroundColor: `color-mix(in oklch, var(--color-${f.tone === "gold" ? "village-gold" : "village-" + f.tone}) 15%, transparent)`,
-                                color: "var(--color-village-cream)",
-                              }}
-                            >
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-
-                        <span className="mt-6 inline-flex items-center gap-2 font-display text-sm font-bold text-village-cream">
-                          Enter {f.label}
-                          <ArrowRight
-                            className={`size-4 transition-transform duration-300 ${isActive ? "translate-x-1" : "group-hover:translate-x-1"}`}
-                          />
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                </Reveal>
-              </div>
-            );
-          })}
         </div>
+      </section>
 
-        <Reveal>
-          <p className="mt-16 text-center text-xs text-village-cream/55 lg:ml-6">
-            A gentle companion, not a replacement for professional care. If
-            you&apos;re in crisis, please reach out to a local helpline.
+      {/* =========================================================
+          FOUR WAYS OF COMFORT
+          ========================================================= */}
+      <section className="relative px-6 pb-16 sm:px-10">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-16 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-village-cream/40">
+              Four little places
+            </p>
+
+            <h3
+              className="
+                mt-3
+                font-display
+                text-3xl
+                font-bold
+                tracking-tight
+                text-village-cream
+                sm:text-4xl
+              "
+            >
+              Four different kinds of comfort.
+            </h3>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {features.map((feature) => {
+              const Icon = feature.icon;
+              const tones = toneClasses(feature.tone);
+              const isActive = activeIsland === feature.id;
+
+              return (
+                <article
+                  key={feature.id}
+                  onMouseEnter={() => onActiveIslandChange(feature.id)}
+                  onMouseLeave={() => onActiveIslandChange(null)}
+                  className={`
+                    group
+                    relative
+                    overflow-hidden
+                    rounded-[2rem]
+                    border
+                    border-village-cream/[0.08]
+                    bg-village-cream/[0.035]
+                    p-7
+                    transition-all
+                    duration-500
+                    sm:p-9
+                    ${
+                      isActive
+                        ? "-translate-y-1 bg-village-cream/[0.055] border-village-cream/[0.15]"
+                        : ""
+                    }
+                  `}
+                >
+                  {/* Soft card glow */}
+                  <div
+                    className={`
+                      pointer-events-none
+                      absolute
+                      -right-20
+                      -top-20
+                      h-56
+                      w-56
+                      rounded-full
+                      opacity-0
+                      blur-3xl
+                      transition-opacity
+                      duration-700
+                      group-hover:opacity-100
+                      ${tones.glow}
+                    `}
+                    aria-hidden
+                  />
+
+                  <div className="relative">
+                    <div className="flex items-start justify-between gap-6">
+                      <div
+                        className={`
+                          flex
+                          size-14
+                          shrink-0
+                          items-center
+                          justify-center
+                          rounded-2xl
+                          border
+                          transition-transform
+                          duration-500
+                          group-hover:scale-105
+                          ${tones.icon}
+                        `}
+                      >
+                        <Icon className="size-6" />
+                      </div>
+
+                      <span
+                        className="
+                          pt-2
+                          text-xs
+                          font-medium
+                          text-village-cream/25
+                        "
+                      >
+                        {feature.id === "guidebot" && "01"}
+                        {feature.id === "friendbot" && "02"}
+                        {feature.id === "activity" && "03"}
+                        {feature.id === "connect" && "04"}
+                      </span>
+                    </div>
+
+                    <p
+                      className="
+                        mt-8
+                        text-[11px]
+                        font-semibold
+                        uppercase
+                        tracking-[0.16em]
+                        text-village-cream/40
+                      "
+                    >
+                      {feature.eyebrow}
+                    </p>
+
+                    <h4
+                      className="
+                        mt-3
+                        max-w-lg
+                        font-display
+                        text-2xl
+                        font-bold
+                        leading-tight
+                        text-village-cream
+                        sm:text-3xl
+                      "
+                    >
+                      {feature.title}
+                    </h4>
+
+                    <p
+                      className="
+                        mt-5
+                        max-w-xl
+                        text-sm
+                        leading-7
+                        text-village-cream/55
+                        sm:text-base
+                      "
+                    >
+                      {feature.description}
+                    </p>
+
+                    <div
+                      className="
+                        mt-7
+                        flex
+                        items-center
+                        gap-2
+                        text-sm
+                        font-medium
+                        text-village-cream/70
+                      "
+                    >
+                      <span>{feature.tagline}</span>
+                    </div>
+
+                    <div
+                      className="
+                        mt-7
+                        flex
+                        items-center
+                        gap-2
+                        text-xs
+                        font-semibold
+                        uppercase
+                        tracking-wider
+                        text-village-cream/35
+                        transition-all
+                        duration-300
+                        group-hover:gap-3
+                        group-hover:text-village-cream/65
+                      "
+                    >
+                      Explore this island
+                      <ArrowRight className="size-3.5" />
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          ACTIVITY ZONE — TWO EXPERIENCES
+          ========================================================= */}
+      <section className="relative px-6 py-28 sm:px-10 sm:py-36">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto mb-14 max-w-2xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-village-cream/40">
+              Inside ActivityZone
+            </p>
+
+            <h3
+              className="
+                mt-3
+                font-display
+                text-3xl
+                font-bold
+                text-village-cream
+                sm:text-4xl
+              "
+            >
+              Make something. Write something.
+            </h3>
+
+            <p className="mt-5 text-sm leading-7 text-village-cream/50 sm:text-base">
+              Sometimes the easiest way to make a little space in your mind is
+              to put something else onto the page.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* Library */}
+            <div
+              className="
+                rounded-[2rem]
+                border
+                border-village-cream/[0.08]
+                bg-village-cream/[0.035]
+                p-8
+                sm:p-10
+              "
+            >
+              <div
+                className="
+                  flex
+                  size-12
+                  items-center
+                  justify-center
+                  rounded-2xl
+                  border
+                  border-violet-200/15
+                  bg-violet-100/10
+                  text-violet-200
+                "
+              >
+                <BookOpen className="size-5" />
+              </div>
+
+              <h4 className="mt-7 font-display text-2xl font-bold text-village-cream">
+                Library of Thoughts
+              </h4>
+
+              <p className="mt-4 text-sm leading-7 text-village-cream/55">
+                A private little corner for everything that's been on your
+                mind. Journal about your day, leave yourself a note, or simply
+                write without worrying about how it sounds.
+              </p>
+
+              <div className="mt-7 text-sm font-medium text-village-cream/60">
+                A quiet place for your thoughts.
+              </div>
+            </div>
+
+            {/* Draw with stranger */}
+            <div
+              className="
+                rounded-[2rem]
+                border
+                border-village-cream/[0.08]
+                bg-village-cream/[0.035]
+                p-8
+                sm:p-10
+              "
+            >
+              <div
+                className="
+                  flex
+                  size-12
+                  items-center
+                  justify-center
+                  rounded-2xl
+                  border
+                  border-rose-200/15
+                  bg-rose-100/10
+                  text-rose-200
+                "
+              >
+                <Palette className="size-5" />
+              </div>
+
+              <h4 className="mt-7 font-display text-2xl font-bold text-village-cream">
+                Draw With a Stranger
+              </h4>
+
+              <p className="mt-4 text-sm leading-7 text-village-cream/55">
+                Pick up a color and create something alongside someone you've
+                never met. You don't need to share your name, your story, or
+                anything about yourself. Just make something together.
+              </p>
+
+              <div className="mt-7 text-sm font-medium text-village-cream/60">
+                Two strangers. One little drawing.
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-10 text-center font-display text-lg font-semibold text-village-cream/55">
+            A small reminder that you're not alone.
           </p>
-        </Reveal>
-      </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          CONNECT — EMOTIONAL CLOSING
+          ========================================================= */}
+      <section className="relative px-6 pb-32 pt-20 sm:px-10 sm:pb-44">
+        <div className="mx-auto max-w-4xl text-center">
+          <div
+            className="
+              mx-auto
+              flex
+              size-16
+              items-center
+              justify-center
+              rounded-3xl
+              border
+              border-amber-200/15
+              bg-amber-100/10
+              text-amber-200
+            "
+          >
+            <Users className="size-7" />
+          </div>
+
+          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-village-cream/40">
+            When you crave real connection
+          </p>
+
+          <h3
+            className="
+              mt-4
+              font-display
+              text-4xl
+              font-extrabold
+              leading-tight
+              text-village-cream
+              sm:text-5xl
+              lg:text-6xl
+            "
+          >
+            Somewhere out there,
+            <span className="block text-village-cream/60">
+              someone gets it.
+            </span>
+          </h3>
+
+          <div className="mx-auto mt-8 max-w-2xl space-y-5 text-sm leading-7 text-village-cream/55 sm:text-base">
+            <p>
+              Sometimes what we really need isn't an AI, an activity, or
+              advice. It's another human being.
+            </p>
+
+            <p>
+              Connect lets you talk to a complete stranger without revealing
+              who you are. Share what's on your mind, listen to someone else's
+              story, and remember that behind every screen is another person
+              trying to get through their own day.
+            </p>
+          </div>
+
+          <div
+            className="
+              mx-auto
+              mt-10
+              inline-flex
+              max-w-xl
+              items-center
+              gap-3
+              rounded-full
+              border
+              border-village-cream/10
+              bg-village-cream/[0.04]
+              px-6
+              py-3
+              text-sm
+              font-medium
+              text-village-cream/70
+            "
+          >
+            <Sparkles className="size-4 text-amber-200/70" />
+            No names. No profiles. No pretending. Just two humans talking.
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          ENDING
+          ========================================================= */}
+      <section className="px-6 pb-24 text-center sm:px-10">
+        <div className="mx-auto max-w-2xl">
+          <p className="font-display text-2xl font-bold text-village-cream/80 sm:text-3xl">
+            There's always a little place to land.
+          </p>
+
+          <p className="mt-4 text-sm text-village-cream/35">
+            Welcome to Ananda.
+          </p>
+        </div>
+      </section>
     </section>
   );
 }

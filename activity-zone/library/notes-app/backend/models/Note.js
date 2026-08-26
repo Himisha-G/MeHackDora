@@ -50,7 +50,7 @@ const noteSchema = new mongoose.Schema(
       default: null,
     },
   },
-  { timestamps: true } // createdAt / updatedAt for free
+  { timestamps: true }, // createdAt / updatedAt for free
 );
 
 noteSchema.index({ title: "text", body: "text", tags: "text" });

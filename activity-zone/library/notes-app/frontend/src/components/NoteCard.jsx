@@ -1,8 +1,24 @@
 import { useState } from "react";
 
-const COLORS = ["#f3e6c4", "#e8d9ae", "#d9c398", "#c9b28c", "#b7c9a8", "#d9b8c4", "#b9c8d1", "#cbb6d6", "#e0c68c"];
+const COLORS = [
+  "#f3e6c4",
+  "#e8d9ae",
+  "#d9c398",
+  "#c9b28c",
+  "#b7c9a8",
+  "#d9b8c4",
+  "#b9c8d1",
+  "#cbb6d6",
+  "#e0c68c",
+];
 
-export default function NoteCard({ note, onUpdate, onDelete, onPermanentDelete, view }) {
+export default function NoteCard({
+  note,
+  onUpdate,
+  onDelete,
+  onPermanentDelete,
+  view,
+}) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(note.title);
   const [body, setBody] = useState(note.body);
@@ -57,7 +73,11 @@ export default function NoteCard({ note, onUpdate, onDelete, onPermanentDelete, 
 
         {view !== "trash" && (
           <div className="color-picker-wrapper">
-            <button className="icon-btn" title="Background" onClick={() => setShowColors((s) => !s)}>
+            <button
+              className="icon-btn"
+              title="Background"
+              onClick={() => setShowColors((s) => !s)}
+            >
               🎨
             </button>
             {showColors && (
@@ -79,18 +99,30 @@ export default function NoteCard({ note, onUpdate, onDelete, onPermanentDelete, 
         )}
 
         {view === "notes" && (
-          <button className="icon-btn" title="Archive" onClick={() => onUpdate(note._id, { isArchived: true })}>
+          <button
+            className="icon-btn"
+            title="Archive"
+            onClick={() => onUpdate(note._id, { isArchived: true })}
+          >
             🗄️
           </button>
         )}
         {view === "archive" && (
-          <button className="icon-btn" title="Unarchive" onClick={() => onUpdate(note._id, { isArchived: false })}>
+          <button
+            className="icon-btn"
+            title="Unarchive"
+            onClick={() => onUpdate(note._id, { isArchived: false })}
+          >
             📤
           </button>
         )}
 
         {view !== "trash" ? (
-          <button className="icon-btn" title="Delete" onClick={() => onDelete(note._id)}>
+          <button
+            className="icon-btn"
+            title="Delete"
+            onClick={() => onDelete(note._id)}
+          >
             🗑️
           </button>
         ) : (
@@ -102,7 +134,11 @@ export default function NoteCard({ note, onUpdate, onDelete, onPermanentDelete, 
             >
               ♻️
             </button>
-            <button className="icon-btn" title="Delete forever" onClick={() => onPermanentDelete(note._id)}>
+            <button
+              className="icon-btn"
+              title="Delete forever"
+              onClick={() => onPermanentDelete(note._id)}
+            >
               ❌
             </button>
           </>

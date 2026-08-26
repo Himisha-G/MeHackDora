@@ -17,7 +17,9 @@ exports.getNotes = async (req, res) => {
     const notes = await Note.find(filter).sort({ isPinned: -1, updatedAt: -1 });
     res.json(notes);
   } catch (err) {
-    res.status(500).json({ message: "Failed to fetch notes", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Failed to fetch notes", error: err.message });
   }
 };
 
@@ -28,7 +30,9 @@ exports.getNoteById = async (req, res) => {
     if (!note) return res.status(404).json({ message: "Note not found" });
     res.json(note);
   } catch (err) {
-    res.status(500).json({ message: "Failed to fetch note", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Failed to fetch note", error: err.message });
   }
 };
 
@@ -39,14 +43,25 @@ exports.createNote = async (req, res) => {
     const note = await Note.create({ title, body, color, tags, reminderAt });
     res.status(201).json(note);
   } catch (err) {
-    res.status(400).json({ message: "Failed to create note", error: err.message });
+    res
+      .status(400)
+      .json({ message: "Failed to create note", error: err.message });
   }
 };
 
 // PUT /api/notes/:id
 exports.updateNote = async (req, res) => {
   try {
-    const updates = (({ title, body, color, tags, isPinned, isArchived, isTrashed, reminderAt }) => ({
+    const updates = (({
+      title,
+      body,
+      color,
+      tags,
+      isPinned,
+      isArchived,
+      isTrashed,
+      reminderAt,
+    }) => ({
       title,
       body,
       color,
@@ -58,7 +73,9 @@ exports.updateNote = async (req, res) => {
     }))(req.body);
 
     // strip undefined keys so partial updates work (e.g. only { isPinned: true })
-    Object.keys(updates).forEach((k) => updates[k] === undefined && delete updates[k]);
+    Object.keys(updates).forEach(
+      (k) => updates[k] === undefined && delete updates[k],
+    );
 
     const note = await Note.findByIdAndUpdate(req.params.id, updates, {
       new: true,
@@ -68,7 +85,9 @@ exports.updateNote = async (req, res) => {
     if (!note) return res.status(404).json({ message: "Note not found" });
     res.json(note);
   } catch (err) {
-    res.status(400).json({ message: "Failed to update note", error: err.message });
+    res
+      .status(400)
+      .json({ message: "Failed to update note", error: err.message });
   }
 };
 
@@ -84,11 +103,13 @@ exports.deleteNote = async (req, res) => {
     const note = await Note.findByIdAndUpdate(
       req.params.id,
       { isTrashed: true, isPinned: false },
-      { new: true }
+      { new: true },
     );
     if (!note) return res.status(404).json({ message: "Note not found" });
     res.json(note);
   } catch (err) {
-    res.status(500).json({ message: "Failed to delete note", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Failed to delete note", error: err.message });
   }
 };

@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 
-export type ChatMessage = { id: string; role: "you" | "them"; author?: string; text: string };
+export type ChatMessage = {
+  id: string;
+  role: "you" | "them";
+  author?: string;
+  text: string;
+};
 
 export function ChatRoom({
   seed,
@@ -23,7 +28,10 @@ export function ChatRoom({
   const send = () => {
     const text = draft.trim();
     if (!text) return;
-    setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "you", text }]);
+    setMessages((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), role: "you", text },
+    ]);
     setDraft("");
   };
 
@@ -38,7 +46,9 @@ export function ChatRoom({
           >
             <div className={m.role === "you" ? "max-w-[80%]" : "max-w-[85%]"}>
               {m.role === "them" && m.author ? (
-                <p className="mb-1 text-xs font-semibold text-muted-foreground">{m.author}</p>
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">
+                  {m.author}
+                </p>
               ) : null}
               <p
                 className={

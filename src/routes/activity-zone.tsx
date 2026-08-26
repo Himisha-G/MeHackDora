@@ -15,7 +15,8 @@ export const Route = createFileRoute("/activity-zone")({
       { property: "og:title", content: "ActivityZone — Ananda" },
       {
         property: "og:description",
-        content: "Library, journaling, doodles, yoga and mindfulness — pick what your mind needs.",
+        content:
+          "Library, journaling, doodles, yoga and mindfulness — pick what your mind needs.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,7 +25,12 @@ export const Route = createFileRoute("/activity-zone")({
   component: ActivityZoneWorld,
 });
 
-const ACTIVITIES: { title: string; emoji: string; icon: LucideIcon; text: string }[] = [
+const ACTIVITIES: {
+  title: string;
+  emoji: string;
+  icon: LucideIcon;
+  text: string;
+}[] = [
   {
     title: "Library",
     emoji: "📚",
@@ -79,7 +85,9 @@ function ActivityZoneWorld() {
                 {a.title} <span aria-hidden>{a.emoji}</span>
               </h2>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.text}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {a.text}
+            </p>
             <p className="mt-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Coming to this world soon
             </p>

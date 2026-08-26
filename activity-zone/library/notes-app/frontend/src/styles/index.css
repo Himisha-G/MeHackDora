@@ -2,7 +2,9 @@
   box-sizing: border-box;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   margin: 0;
 }
@@ -10,7 +12,8 @@ html, body, #root {
 body {
   font-family: "EB Garamond", Georgia, "Times New Roman", serif;
   color: #3b2a18;
-  background: #1a1408 url("/assets/library-bg.png") center center / cover no-repeat fixed;
+  background: #1a1408 url("/assets/library-bg.png") center center / cover
+    no-repeat fixed;
   position: relative;
 }
 
@@ -19,7 +22,11 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: linear-gradient(180deg, rgba(15, 10, 4, 0.55), rgba(15, 10, 4, 0.72));
+  background: linear-gradient(
+    180deg,
+    rgba(15, 10, 4, 0.55),
+    rgba(15, 10, 4, 0.72)
+  );
   pointer-events: none;
   z-index: 0;
 }
@@ -34,7 +41,8 @@ button {
   cursor: pointer;
 }
 
-input, textarea {
+input,
+textarea {
   font-family: inherit;
   border: none;
   outline: none;

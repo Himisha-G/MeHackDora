@@ -1,11 +1,23 @@
 import NoteCard from "./NoteCard.jsx";
 
-export default function NoteGrid({ notes, onUpdate, onDelete, onPermanentDelete, view, loading, error }) {
+export default function NoteGrid({
+  notes,
+  onUpdate,
+  onDelete,
+  onPermanentDelete,
+  view,
+  loading,
+  error,
+}) {
   if (loading) return <div className="state-msg">Loading notes...</div>;
   if (error) return <div className="state-msg error">{error}</div>;
   if (notes.length === 0) {
     const emptyMsg =
-      view === "trash" ? "No notes in trash" : view === "archive" ? "No archived notes" : "Notes you add appear here";
+      view === "trash"
+        ? "No notes in trash"
+        : view === "archive"
+          ? "No archived notes"
+          : "Notes you add appear here";
     return <div className="state-msg">{emptyMsg}</div>;
   }
 

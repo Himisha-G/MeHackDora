@@ -1,6 +1,16 @@
 import { useState, useRef, useEffect } from "react";
 
-const COLORS = ["#f3e6c4", "#e8d9ae", "#d9c398", "#c9b28c", "#b7c9a8", "#d9b8c4", "#b9c8d1", "#cbb6d6", "#e0c68c"];
+const COLORS = [
+  "#f3e6c4",
+  "#e8d9ae",
+  "#d9c398",
+  "#c9b28c",
+  "#b7c9a8",
+  "#d9b8c4",
+  "#b9c8d1",
+  "#cbb6d6",
+  "#e0c68c",
+];
 
 export default function NoteComposer({ onCreate }) {
   const [expanded, setExpanded] = useState(false);
@@ -31,7 +41,11 @@ export default function NoteComposer({ onCreate }) {
   }
 
   return (
-    <div className="composer" ref={wrapperRef} style={{ backgroundColor: color }}>
+    <div
+      className="composer"
+      ref={wrapperRef}
+      style={{ backgroundColor: color }}
+    >
       {!expanded ? (
         <input
           className="composer-collapsed"

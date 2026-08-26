@@ -91,11 +91,7 @@ function extractText(content: unknown): string {
       .map((item) => {
         if (typeof item === "string") return item;
 
-        if (
-          typeof item === "object" &&
-          item !== null &&
-          "text" in item
-        ) {
+        if (typeof item === "object" && item !== null && "text" in item) {
           return String((item as { text: unknown }).text);
         }
 
@@ -113,8 +109,7 @@ function GuideBotPage() {
     {
       id: "welcome",
       role: "bot",
-      text:
-        "Hi, I'm GuideBot. 🌿 I'm here to help you make sense of what's on your mind. You don't have to figure everything out at once.",
+      text: "Hi, I'm GuideBot. 🌿 I'm here to help you make sense of what's on your mind. You don't have to figure everything out at once.",
     },
   ]);
 
@@ -178,16 +173,13 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
 
       const data = await response.json();
 
-      const history = Array.isArray(data.messages)
-        ? data.messages
-        : [];
+      const history = Array.isArray(data.messages) ? data.messages : [];
 
       const lastAIMessage = [...history]
         .reverse()
         .find(
           (message: any) =>
-            message.type === "ai" ||
-            message.type === "assistant"
+            message.type === "ai" || message.type === "assistant",
         );
 
       const botText = lastAIMessage
@@ -210,8 +202,7 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
         {
           id: crypto.randomUUID(),
           role: "bot",
-          text:
-            "I'm having a little trouble connecting right now. Give me another moment and try again. 🌿",
+          text: "I'm having a little trouble connecting right now. Give me another moment and try again. 🌿",
         },
       ]);
     } finally {
@@ -219,9 +210,7 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
     }
   }
 
-  function handleKeyDown(
-    event: React.KeyboardEvent<HTMLTextAreaElement>
-  ) {
+  function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       sendMessage();
@@ -262,7 +251,6 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
           backdrop-blur-xl
         "
       >
-
         {/* HEADER */}
         <header
           className="
@@ -325,9 +313,7 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
             <div
               key={message.id}
               className={`flex ${
-                message.role === "user"
-                  ? "justify-end"
-                  : "justify-start"
+                message.role === "user" ? "justify-end" : "justify-start"
               }`}
             >
               <div
@@ -352,9 +338,7 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
                   </div>
                 )}
 
-                <p className="whitespace-pre-wrap">
-                  {message.text}
-                </p>
+                <p className="whitespace-pre-wrap">{message.text}</p>
               </div>
             </div>
           ))}
@@ -387,7 +371,6 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
 
         {/* MOOD SECTION */}
         <div className="border-t border-white/10 px-5 pt-4">
-
           {/* Mood button */}
           <button
             type="button"
@@ -410,7 +393,6 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
             "
           >
             <div className="flex items-center gap-3">
-
               {/* Big mood emoji */}
               <div
                 className="
@@ -441,9 +423,7 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
                 </p>
 
                 <p className="mt-1 text-sm text-white/80">
-                  {selectedMood
-                    ? selectedMood.label
-                    : "Pick a mood"}
+                  {selectedMood ? selectedMood.label : "Pick a mood"}
                 </p>
               </div>
             </div>
@@ -469,8 +449,7 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
               "
             >
               {moods.map((mood) => {
-                const selected =
-                  selectedMood?.id === mood.id;
+                const selected = selectedMood?.id === mood.id;
 
                 return (
                   <button
@@ -513,11 +492,7 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
                       className={`
                         text-[11px]
                         font-medium
-                        ${
-                          selected
-                            ? "text-amber-200"
-                            : "text-white/70"
-                        }
+                        ${selected ? "text-amber-200" : "text-white/70"}
                       `}
                     >
                       {mood.label}
@@ -597,9 +572,7 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
           </div>
 
           <div className="mt-3 flex items-center justify-center gap-2">
-            <span className="text-xs text-white/30">
-              ✦
-            </span>
+            <span className="text-xs text-white/30">✦</span>
 
             <p className="text-[11px] text-white/35">
               A safe little space to figure things out.

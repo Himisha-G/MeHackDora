@@ -30,7 +30,7 @@ export default function App() {
       setNotes(data);
     } catch (err) {
       setError(
-        `Could not reach the backend (${err.message}). Make sure the API server is running and MONGODB_URI is set.`
+        `Could not reach the backend (${err.message}). Make sure the API server is running and MONGODB_URI is set.`,
       );
     } finally {
       setLoading(false);
@@ -52,7 +52,9 @@ export default function App() {
 
   async function handleUpdate(id, updates) {
     // optimistic update
-    setNotes((prev) => prev.map((n) => (n._id === id ? { ...n, ...updates } : n)));
+    setNotes((prev) =>
+      prev.map((n) => (n._id === id ? { ...n, ...updates } : n)),
+    );
     try {
       const updated = await notesApi.update(id, updates);
       // if the update moved the note out of the current view (archived/trashed/etc.), drop it
@@ -96,7 +98,11 @@ export default function App() {
     <div className="app">
       <Sidebar activeView={view} onSelectView={setView} isOpen={sidebarOpen} />
       <div className="main-column">
-        <SearchBar value={search} onChange={setSearch} onToggleSidebar={() => setSidebarOpen((s) => !s)} />
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          onToggleSidebar={() => setSidebarOpen((s) => !s)}
+        />
 
         {view === "notes" && <NoteComposer onCreate={handleCreate} />}
 

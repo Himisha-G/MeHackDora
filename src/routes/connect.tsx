@@ -1,6 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Send, Shield, ArrowLeft, LogOut, Wifi, WifiOff, DoorOpen } from "lucide-react";
+import {
+  Send,
+  Shield,
+  ArrowLeft,
+  LogOut,
+  Wifi,
+  WifiOff,
+  DoorOpen,
+} from "lucide-react";
 
 import knockImage from "../assets/knock.png";
 import connectImage from "../assets/connectImg.png";
@@ -11,14 +19,12 @@ export const Route = createFileRoute("/connect")({
       { title: "Connect — Ananda" },
       {
         name: "description",
-        content:
-          "Knock on the door and find someone to talk to anonymously.",
+        content: "Knock on the door and find someone to talk to anonymously.",
       },
       { property: "og:title", content: "Connect — Ananda" },
       {
         property: "og:description",
-        content:
-          "Knock on the door and find someone to talk to anonymously.",
+        content: "Knock on the door and find someone to talk to anonymously.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -39,7 +45,8 @@ type Message = {
 };
 
 type ServerEvent = {
-  type: "connected" | "waiting" | "matched" | "message" | "partner_left" | "error";
+  type:
+    "connected" | "waiting" | "matched" | "message" | "partner_left" | "error";
   message?: string;
   client_id?: string;
 };
@@ -90,7 +97,8 @@ function ConnectWorld() {
     const socket = new WebSocket(WS_URL);
     socketRef.current = socket;
 
-    const isCurrent = () => socketRef.current === socket && !cancelledRef.current;
+    const isCurrent = () =>
+      socketRef.current === socket && !cancelledRef.current;
 
     socket.onopen = () => {
       if (!isCurrent()) {
@@ -186,7 +194,7 @@ function ConnectWorld() {
 
       if (event.code !== 1000) {
         setConnectionError(
-          "The connection was interrupted. Trying to reconnect..."
+          "The connection was interrupted. Trying to reconnect...",
         );
 
         setTimeout(() => {
@@ -378,8 +386,8 @@ function ConnectWorld() {
                     Waiting for someone
                   </h1>
                   <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-white/75">
-                    Someone else is looking for a quiet conversation too.
-                    Stay here and we'll open the door when they arrive.
+                    Someone else is looking for a quiet conversation too. Stay
+                    here and we'll open the door when they arrive.
                   </p>
 
                   {connectionError && (

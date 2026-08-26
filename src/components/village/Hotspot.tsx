@@ -74,11 +74,17 @@ export function Hotspot({
         <span className="relative grid place-items-center">
           <span
             className={`absolute size-11 rounded-full ${toneRing[tone]}`}
-            style={{ animation: "village-pulse-ring 2.6s ease-out infinite", animationDelay: `${delay}ms` }}
+            style={{
+              animation: "village-pulse-ring 2.6s ease-out infinite",
+              animationDelay: `${delay}ms`,
+            }}
           />
           <span
             className={`absolute size-11 rounded-full ${toneRing[tone]}`}
-            style={{ animation: "village-pulse-ring 2.6s ease-out infinite", animationDelay: `${delay + 900}ms` }}
+            style={{
+              animation: "village-pulse-ring 2.6s ease-out infinite",
+              animationDelay: `${delay + 900}ms`,
+            }}
           />
           <span
             className={`relative grid size-11 place-items-center rounded-full ${toneChip[tone]} shadow-[var(--glow-warm)] transition-transform duration-300 group-hover:scale-115 group-focus-visible:scale-115`}

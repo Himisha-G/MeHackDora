@@ -11,7 +11,11 @@ export default function SearchBar({ value, onChange, onToggleSidebar }) {
         onChange={(e) => onChange(e.target.value)}
       />
       {value && (
-        <button className="icon-btn" onClick={() => onChange("")} title="Clear search">
+        <button
+          className="icon-btn"
+          onClick={() => onChange("")}
+          title="Clear search"
+        >
           ✕
         </button>
       )}

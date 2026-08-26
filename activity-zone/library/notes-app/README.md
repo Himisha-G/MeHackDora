@@ -28,12 +28,14 @@ notes-app/
 Pick one:
 
 **Option A — MongoDB Atlas (free, cloud, easiest)**
+
 1. Create a free cluster at https://www.mongodb.com/cloud/atlas
 2. Create a database user and allow your IP (or 0.0.0.0/0 for testing)
 3. Copy the connection string, e.g.
    `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/notesapp`
 
 **Option B — Local MongoDB**
+
 ```bash
 # macOS
 brew install mongodb-community && brew services start mongodb-community
@@ -75,14 +77,14 @@ reloads from MongoDB.
 
 REST endpoints (`/api/notes`):
 
-| Method | Path              | Purpose                                |
-|--------|-------------------|-----------------------------------------|
-| GET    | `/`               | List notes (`?search=&archived=&trashed=`) |
-| GET    | `/:id`            | Get one note                            |
-| POST   | `/`               | Create a note                           |
-| PUT    | `/:id`            | Update fields (title, color, isPinned…) |
-| DELETE | `/:id`            | Soft delete (moves to trash)            |
-| DELETE | `/:id?hard=true`  | Permanently delete                      |
+| Method | Path             | Purpose                                    |
+| ------ | ---------------- | ------------------------------------------ |
+| GET    | `/`              | List notes (`?search=&archived=&trashed=`) |
+| GET    | `/:id`           | Get one note                               |
+| POST   | `/`              | Create a note                              |
+| PUT    | `/:id`           | Update fields (title, color, isPinned…)    |
+| DELETE | `/:id`           | Soft delete (moves to trash)               |
+| DELETE | `/:id?hard=true` | Permanently delete                         |
 
 ## Adding a new feature (e.g. Todos)
 

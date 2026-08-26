@@ -31,10 +31,6 @@ export default function App() {
       setNotes(data);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
-
-      setError(
-        `Could not reach the backend (${message}). Make sure the API server is running and MONGODB_URI is set.`
-      );
     } finally {
       setLoading(false);
     }

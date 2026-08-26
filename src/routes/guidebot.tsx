@@ -70,6 +70,8 @@ type Message = {
   text: string;
 };
 
+
+
 function getUserId() {
   const existing = localStorage.getItem("ananda_user_uuid");
 

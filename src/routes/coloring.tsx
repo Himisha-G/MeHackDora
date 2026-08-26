@@ -125,12 +125,6 @@ function ColoringPage() {
 
   const [showDrawings, setShowDrawings] = useState(false);
 
-  /*
-   * Distinct from "waiting for a first match" — this is specifically
-   * "we WERE matched, and the partner just left." Drives a separate
-   * screen with Continue / Leave, instead of silently dropping back
-   * to the generic waiting state.
-   */
   const [partnerLeftNotice, setPartnerLeftNotice] = useState(false);
 
   /* ------------------------------------------------------------------------ */
@@ -259,11 +253,18 @@ function ColoringPage() {
 
     const startIndex = (startY * canvas.width + startX) * 4;
 
+    /*
+     * FIXED: added `?? 0` fallbacks. TypeScript's noUncheckedIndexedAccess
+     * types every Uint8ClampedArray read as `number | undefined` since it
+     * can't prove the index is in range. We've already bounds-checked
+     * startX/startY above, so these are always in range at runtime — the
+     * fallback just satisfies the type checker without changing behavior.
+     */
     const targetColor = {
-      r: data[startIndex],
-      g: data[startIndex + 1],
-      b: data[startIndex + 2],
-      a: data[startIndex + 3],
+      r: data[startIndex] ?? 0,
+      g: data[startIndex + 1] ?? 0,
+      b: data[startIndex + 2] ?? 0,
+      a: data[startIndex + 3] ?? 0,
     };
 
     const hexToRgb = (hex: string) => {
@@ -287,12 +288,17 @@ function ColoringPage() {
       return;
     }
 
+    /*
+     * FIXED: same `?? 0` fallback here. The flood-fill loop below
+     * bounds-checks currentX/currentY before computing `index`, so this
+     * is also always in range at runtime.
+     */
     const matchesTarget = (index: number) => {
       return (
-        Math.abs(data[index] - targetColor.r) < 20 &&
-        Math.abs(data[index + 1] - targetColor.g) < 20 &&
-        Math.abs(data[index + 2] - targetColor.b) < 20 &&
-        Math.abs(data[index + 3] - targetColor.a) < 20
+        Math.abs((data[index] ?? 0) - targetColor.r) < 20 &&
+        Math.abs((data[index + 1] ?? 0) - targetColor.g) < 20 &&
+        Math.abs((data[index + 2] ?? 0) - targetColor.b) < 20 &&
+        Math.abs((data[index + 3] ?? 0) - targetColor.a) < 20
       );
     };
 
@@ -414,21 +420,10 @@ function ColoringPage() {
       onRemoteEvent: handleRemoteEvent,
 
       onPartnerLeft: () => {
-        /*
-         * Show the dedicated "partner left" screen instead of silently
-         * bouncing back to the generic waiting state. We leave the
-         * canvas/history alone here — the canvas just unmounts because
-         * isMatched becomes false, and gets freshly redrawn if/when a
-         * new match arrives.
-         */
         setPartnerLeftNotice(true);
       },
     });
 
-  /*
-   * Draw the shared image ONLY once we're truly matched.
-   * Runs after useColoringSocket() so side/imageId/partnerPresent exist.
-   */
   useEffect(() => {
     if (!imageId || !partnerPresent || !side) {
       return;
@@ -441,10 +436,6 @@ function ColoringPage() {
       return;
     }
 
-    /*
-     * A fresh match (new imageId) means we're starting a brand new
-     * drawing — clear the "partner left" screen if it was showing.
-     */
     setPartnerLeftNotice(false);
 
     setSelectedDrawing(match);
@@ -464,12 +455,6 @@ function ColoringPage() {
   /* ------------------------------------------------------------------------ */
 
   const handleContinueWaiting = () => {
-    /*
-     * The server already puts the socket back into a "waiting" state
-     * when the partner leaves, so we just dismiss this screen and let
-     * the normal "waiting for a partner" view take over — the effect
-     * above will fire again once a new match comes in.
-     */
     setPartnerLeftNotice(false);
   };
 
@@ -648,14 +633,28 @@ function ColoringPage() {
   /* ------------------------------------------------------------------------ */
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#0c0a10] text-white">
-      <div className="pointer-events-none fixed inset-0">
+    <div className="relative min-h-screen overflow-hidden bg-[#0c0a10] text-white">
+      {/* ==================================================================== */}
+      {/* PAGE-WIDE BACKGROUND — now spans the entire route, not just the      */}
+      {/* waiting card. Sits behind everything via fixed + z-0, with a dark    */}
+      {/* scrim so header/cards/canvas text stay legible across all states.   */}
+      {/* ==================================================================== */}
+
+      <div
+        className="fixed inset-0 z-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${coloringWaitingBg})` }}
+        aria-hidden="true"
+      />
+
+      <div className="fixed inset-0 z-0 bg-[#0c0a10]/78" aria-hidden="true" />
+
+      <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute left-1/4 top-0 h-96 w-96 rounded-full bg-violet-500/10 blur-[120px]" />
 
         <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-amber-500/10 blur-[120px]" />
       </div>
 
-      <header className="relative z-10 border-b border-white/10 bg-[#0c0a10]/80 backdrop-blur-xl">
+      <header className="relative z-10 border-b border-white/10 bg-[#0c0a10]/60 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <div className="flex items-center gap-3">
             <button
@@ -731,7 +730,7 @@ function ColoringPage() {
               A shared canvas
             </p>
 
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-3xl border border-white/10 bg-black/30 p-4 backdrop-blur-xl">
               <div className="flex items-center gap-3">
                 <div className="grid size-10 place-items-center rounded-2xl bg-violet-300/15">
                   🎨
@@ -766,7 +765,7 @@ function ColoringPage() {
             </div>
           </div>
 
-          <div className="hidden text-xs leading-relaxed text-white/30 lg:block">
+          <div className="hidden text-xs leading-relaxed text-white/40 lg:block">
             <Sparkles className="mb-2 size-4 text-violet-300/60" />
 
             No perfect art required.
@@ -787,36 +786,23 @@ function ColoringPage() {
 
           {!isMatched && !partnerLeftNotice && (
             <div className="flex w-full max-w-3xl flex-1 flex-col items-center justify-center py-10">
-              <div className="relative w-full overflow-hidden rounded-[2rem] border border-white/10 p-8 text-center shadow-2xl shadow-black/40 sm:p-14">
-                <div
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${coloringWaitingBg})` }}
-                  aria-hidden="true"
-                />
+              <div className="w-full rounded-[2rem] border border-white/15 bg-black/35 p-8 text-center shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-14">
+                <div className="mx-auto mb-6 grid size-16 place-items-center rounded-full border border-white/20 bg-white/10 text-3xl backdrop-blur-sm">
+                  🎨
+                </div>
 
-                <div
-                  className="absolute inset-0 bg-[#0c0a10]/72"
-                  aria-hidden="true"
-                />
+                <h2 className="font-display text-3xl font-bold sm:text-4xl">
+                  Waiting for your partner…
+                </h2>
 
-                <div className="relative">
-                  <div className="mx-auto mb-6 grid size-16 place-items-center rounded-full border border-white/20 bg-white/10 text-3xl backdrop-blur-sm">
-                    🎨
-                  </div>
+                <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
+                  You'll both get the same little drawing, each with your own
+                  half to color.
+                </p>
 
-                  <h2 className="font-display text-3xl font-bold sm:text-4xl">
-                    Waiting for your partner…
-                  </h2>
-
-                  <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
-                    You'll both get the same little drawing, each with your
-                    own half to color.
-                  </p>
-
-                  <div className="mx-auto mt-8 flex w-fit items-center gap-3 rounded-full border border-white/20 bg-black/30 px-5 py-3 text-sm text-white/80 backdrop-blur">
-                    <span className="size-2 animate-pulse rounded-full bg-violet-300" />
-                    Looking for someone to color with…
-                  </div>
+                <div className="mx-auto mt-8 flex w-fit items-center gap-3 rounded-full border border-white/20 bg-black/30 px-5 py-3 text-sm text-white/80 backdrop-blur">
+                  <span className="size-2 animate-pulse rounded-full bg-violet-300" />
+                  Looking for someone to color with…
                 </div>
               </div>
             </div>
@@ -828,7 +814,7 @@ function ColoringPage() {
 
           {!isMatched && partnerLeftNotice && (
             <div className="flex w-full max-w-3xl flex-1 flex-col items-center justify-center py-10">
-              <div className="w-full rounded-[2rem] border border-amber-300/20 bg-amber-300/[0.04] p-8 text-center backdrop-blur-xl sm:p-12">
+              <div className="w-full rounded-[2rem] border border-amber-300/25 bg-black/40 p-8 text-center backdrop-blur-xl sm:p-12">
                 <div className="mx-auto mb-6 grid size-16 place-items-center rounded-full border border-amber-300/30 bg-amber-300/10 text-3xl">
                   🕊️
                 </div>
@@ -876,7 +862,7 @@ function ColoringPage() {
             <>
               <div className="mb-4 flex w-full max-w-3xl items-center justify-between">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.18em] text-white/30">
+                  <p className="text-xs uppercase tracking-[0.18em] text-white/40">
                     Currently coloring
                   </p>
 
@@ -921,7 +907,7 @@ function ColoringPage() {
                 <div className="pointer-events-none absolute bottom-2 left-1/2 top-2 w-px -translate-x-1/2 border-l border-dashed border-violet-400/50" />
               </div>
 
-              <div className="mt-4 w-full max-w-3xl rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
+              <div className="mt-4 w-full max-w-3xl rounded-3xl border border-white/10 bg-black/35 p-4 backdrop-blur-xl">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex flex-wrap items-center gap-2">
                     {COLORS.map((color) => (
@@ -993,7 +979,7 @@ function ColoringPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-center gap-2 text-xs text-white/35 sm:hidden">
+                <div className="mt-4 flex items-center justify-center gap-2 text-xs text-white/40 sm:hidden">
                   <span
                     className={`size-2 rounded-full ${
                       partnerPresent ? "bg-emerald-400" : "bg-white/20"
@@ -1014,7 +1000,7 @@ function ColoringPage() {
         {/* ================================================================= */}
 
         <aside className="mt-5 w-full lg:mt-0 lg:w-64">
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
+          <div className="rounded-3xl border border-white/10 bg-black/30 p-5 backdrop-blur-xl">
             <div className="mb-4 flex items-center gap-3">
               <div className="grid size-10 place-items-center rounded-2xl bg-pink-300/10">
                 🌸
@@ -1027,7 +1013,7 @@ function ColoringPage() {
               </div>
             </div>
 
-            <div className="space-y-4 text-xs leading-relaxed text-white/45">
+            <div className="space-y-4 text-xs leading-relaxed text-white/50">
               <div className="flex gap-3">
                 <span className="text-violet-300">01</span>
 
@@ -1055,7 +1041,7 @@ function ColoringPage() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-2xl border border-white/10 bg-black/10 p-3 text-center text-xs text-white/35">
+            <div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-3 text-center text-xs text-white/40">
               ✨ The final picture belongs to both of you.
             </div>
           </div>

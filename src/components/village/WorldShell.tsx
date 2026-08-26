@@ -35,7 +35,10 @@ export function WorldShell({
           Back to the village
         </Link>
 
-        <header className="village-rise mt-7" style={{ animationDelay: "80ms" }}>
+        <header
+          className="village-rise mt-7"
+          style={{ animationDelay: "80ms" }}
+        >
           <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
             {title}
           </h1>

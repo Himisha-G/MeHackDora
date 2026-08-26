@@ -8,8 +8,7 @@ export const Route = createFileRoute("/friendbot")({
       { title: "FriendBot — Ananda" },
       {
         name: "description",
-        content:
-          "FriendBot is a warm companion who listens without judgement.",
+        content: "FriendBot is a warm companion who listens without judgement.",
       },
       { property: "og:title", content: "FriendBot — Ananda" },
       {
@@ -158,9 +157,7 @@ function FriendBotWorld() {
        * }
        */
 
-      const backendMessages = Array.isArray(data.messages)
-        ? data.messages
-        : [];
+      const backendMessages = Array.isArray(data.messages) ? data.messages : [];
 
       // Find the latest AI message returned by the backend.
       const latestAIMessage = [...backendMessages]
@@ -390,9 +387,7 @@ function FriendBotWorld() {
                         ? "1px solid rgba(255,196,70,0.28)"
                         : "1px solid rgba(255,255,255,0.09)",
 
-                      color: isUser
-                        ? "#fffaf0"
-                        : "rgba(255,255,255,0.88)",
+                      color: isUser ? "#fffaf0" : "rgba(255,255,255,0.88)",
 
                       fontSize: "15px",
                       lineHeight: 1.6,
@@ -524,8 +519,7 @@ function FriendBotWorld() {
 
                   color: "#fff",
 
-                  cursor:
-                    !input.trim() || isSending ? "default" : "pointer",
+                  cursor: !input.trim() || isSending ? "default" : "pointer",
 
                   fontSize: "20px",
 

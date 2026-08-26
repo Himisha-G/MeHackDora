@@ -9,7 +9,10 @@ const FIREFLIES = Array.from({ length: 54 }, (_, i) => ({
 
 export function Fireflies() {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+      aria-hidden
+    >
       {FIREFLIES.map((f, i) => (
         <span
           key={i}

@@ -6,6 +6,7 @@ import { Hotspot } from "@/components/village/Hotspot";
 import { Fireflies } from "@/components/village/Fireflies";
 import { StarTrail } from "@/components/village/StarTrail";
 import { FeatureSections } from "@/components/village/FeatureSections";
+import { ScrollToExplore } from "@/components/village/ScrollToExplore";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,7 +20,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Ananda" },
       {
         property: "og:description",
-        content: "Four islands for calmer days: GuideBot, FriendBot, ActivityZone and Connect.",
+        content:
+          "Four islands for calmer days: GuideBot, FriendBot, ActivityZone and Connect.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -31,6 +33,9 @@ export const Route = createFileRoute("/")({
 function VillageHome() {
   const frameRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [scrollY, setScrollY] = useState(0);
+  const [isExploring, setIsExploring] = useState(false);
+  const [activeIsland, setActiveIsland] = useState<string | null>(null);
 
   useEffect(() => {
     const el = frameRef.current;
@@ -42,16 +47,24 @@ function VillageHome() {
       setTilt({ x: px, y: py });
     };
     const onLeave = () => setTilt({ x: 0, y: 0 });
+    const onScroll = () => setScrollY(window.scrollY);
+
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // Initial check
+    onScroll();
+
     return () => {
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
   return (
-    <main className="min-h-screen bg-village-ink">
+    <main className="min-h-screen bg-village-ink relative">
       <StarTrail />
 
       <section
@@ -60,11 +73,11 @@ function VillageHome() {
       >
         {/* Stage keeps the artwork's 3:2 ratio so each hotspot stays on its island */}
         <div
-          className="absolute transition-transform duration-500 ease-out will-change-transform"
+          className="absolute transition-transform duration-[800ms] ease-out will-change-transform"
           style={{
             width: "max(100vw, 150vh)",
             height: "max(66.67vw, 100vh)",
-            transform: `scale(1.05) translate3d(${tilt.x * -20}px, ${tilt.y * -14}px, 0)`,
+            transform: `scale(${1.05 + (isExploring ? 0.03 : 0) + Math.min(scrollY * 0.00015, 0.08)}) translate3d(${tilt.x * -20}px, ${tilt.y * -14 + (isExploring ? -15 : 0) + scrollY * 0.08}px, 0)`,
           }}
         >
           <img
@@ -132,19 +145,26 @@ function VillageHome() {
           </p>
         </header>
 
-        <a
-          href="#features"
-          className="village-rise absolute inset-x-0 bottom-6 z-20 mx-auto flex w-fit flex-col items-center gap-1.5 rounded-full border border-village-cream/25 bg-village-ink/45 px-5 py-2.5 text-village-cream backdrop-blur-md transition-colors hover:bg-village-ink/70"
-          style={{ animationDelay: "1400ms" }}
+        <div
+          style={{
+            opacity: Math.max(1 - scrollY / 300, 0),
+            transition: "opacity 0.2s ease-out",
+          }}
         >
-          <span className="font-display text-xs font-bold tracking-[0.18em] uppercase">
-            Scroll to explore
-          </span>
-          <ChevronDown className="village-bob size-4 text-village-gold" />
-        </a>
+          <ScrollToExplore
+            activeIsland={activeIsland}
+            onExplore={() => {
+              setIsExploring(true);
+              setTimeout(() => setIsExploring(false), 1000);
+            }}
+          />
+        </div>
       </section>
 
-      <FeatureSections />
+      <FeatureSections
+        activeIsland={activeIsland}
+        onActiveIslandChange={setActiveIsland}
+      />
     </main>
   );
 }

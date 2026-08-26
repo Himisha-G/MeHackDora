@@ -131,9 +131,9 @@ function ColoringPage() {
     image.onload = () => {
       imageRef.current = image;
 
-      const size= 760; // fixed for every client, never derived from window size
-canvas.width = size;
-canvas.height =size;
+      const size = 760; // fixed for every client, never derived from window size
+      canvas.width = size;
+      canvas.height = size;
 
       ctx.clearRect(0, 0, size, size);
 
@@ -163,7 +163,6 @@ canvas.height =size;
 
   useEffect(() => {
     drawBaseImage(selectedDrawing.src);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDrawing]);
 
   useEffect(() => {
@@ -175,7 +174,6 @@ canvas.height =size;
 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDrawing]);
 
   /* ------------------------------------------------------------------------ */
@@ -350,17 +348,12 @@ canvas.height =size;
     }
   };
 
-  const {
-    status,
-    side,
-    imageId,
-    partnerPresent,
-    sendEvent,
-  } = useColoringSocket({
-    url: getColoringSocketUrl(),
-    onRemoteEvent: handleRemoteEvent,
-    onPartnerLeft: () => setPartnerLeftNotice(true),
-  });
+  const { status, side, imageId, partnerPresent, sendEvent } =
+    useColoringSocket({
+      url: getColoringSocketUrl(),
+      onRemoteEvent: handleRemoteEvent,
+      onPartnerLeft: () => setPartnerLeftNotice(true),
+    });
 
   const connected = status === "connected" || status === "matched";
 
@@ -575,8 +568,8 @@ canvas.height =size;
       {/* Partner left banner */}
       {partnerLeftNotice && (
         <div className="relative z-10 mx-auto mt-4 max-w-3xl rounded-2xl border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-center text-sm text-amber-200">
-          Your partner left. Your artwork is saved — a new coloring partner
-          will join soon.
+          Your partner left. Your artwork is saved — a new coloring partner will
+          join soon.
           <button
             onClick={() => setPartnerLeftNotice(false)}
             className="ml-3 text-amber-100/70 underline hover:text-amber-100"
@@ -779,7 +772,12 @@ canvas.height =size;
                 <span className="text-violet-300">02</span>
                 <span>
                   You color your assigned half —{" "}
-                  {side ? (side === "left" ? "left" : "right") : "left or right"}.
+                  {side
+                    ? side === "left"
+                      ? "left"
+                      : "right"
+                    : "left or right"}
+                  .
                 </span>
               </div>
               <div className="flex gap-3">
@@ -799,4 +797,4 @@ canvas.height =size;
       {showDrawings && <DrawingSelector />}
     </div>
   );
-} 
+}

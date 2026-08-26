@@ -119,6 +119,7 @@ function GuideBotPage() {
   const [selectedMood, setSelectedMood] = useState<Mood | null>(null);
   const [showMoods, setShowMoods] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isFirstMessage, setIsFirstMessage] = useState(true);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -196,6 +197,8 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
           text: botText,
         },
       ]);
+
+setIsFirstMessage(false);
     } catch (error) {
       console.error("GuideBot error:", error);
 
@@ -346,27 +349,45 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
           ))}
 
           {/* Thinking */}
-          {loading && (
-            <div className="flex justify-start">
-              <div
-                className="
-                  rounded-2xl
-                  rounded-bl-md
-                  border
-                  border-white/10
-                  bg-white/[0.08]
-                  px-4
-                  py-3
-                "
-              >
-                <div className="flex gap-1.5">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50 [animation-delay:-0.3s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50 [animation-delay:-0.15s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50" />
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Thinking / Render wake-up message */}
+{loading && (
+  <div className="flex justify-start">
+    <div
+      className="
+        max-w-[88%]
+        rounded-2xl
+        rounded-bl-md
+        border
+        border-amber-200/10
+        bg-white/[0.08]
+        px-4
+        py-3
+        shadow-sm
+      "
+    >
+      <div className="mb-2 text-[11px] font-medium text-amber-300/80">
+        GuideBot
+      </div>
+
+      <div className="flex items-center gap-2">
+        {/* Animated dots */}
+        <div className="flex gap-1.5">
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50 [animation-delay:-0.3s]" />
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50 [animation-delay:-0.15s]" />
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50" />
+        </div>
+
+        {isFirstMessage && (
+          <span className="ml-1 text-xs leading-relaxed text-white/50">
+            Your first message may take up to 50 seconds.
+            <br />
+            Please wait — it gets much faster after that. 🌿
+          </span>
+        )}
+      </div>
+    </div>
+  </div>
+)}
 
           <div ref={messagesEndRef} />
         </div>

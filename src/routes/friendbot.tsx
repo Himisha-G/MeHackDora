@@ -89,6 +89,8 @@ function FriendBotWorld() {
   const [userUUID, setUserUUID] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [isFirstMessage, setIsFirstMessage] = useState(true);
+  const [showWarmupNotice, setShowWarmupNotice] = useState(true);
 
   useEffect(() => {
     setUserUUID(getUserUUID());
@@ -179,6 +181,8 @@ function FriendBotWorld() {
       };
 
       setMessages((prev) => [...prev, botMessage]);
+      setIsFirstMessage(false);
+setShowWarmupNotice(false);
     } catch (error) {
       console.error("FriendBot error:", error);
 
@@ -421,28 +425,54 @@ function FriendBotWorld() {
             })}
 
             {/* Typing indicator */}
-            {isSending && (
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-start",
-                }}
-              >
-                <div
-                  style={{
-                    padding: "13px 18px",
-                    borderRadius: "20px 20px 20px 5px",
-                    background: "rgba(255,255,255,0.07)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                    color: "rgba(255,255,255,0.55)",
-                    fontSize: "14px",
-                  }}
-                >
-                  <span>FriendBot is thinking </span>
-                  <span>•••</span>
-                </div>
-              </div>
-            )}
+            {/* Typing / warm-up indicator */}
+{isSending && (
+  <div
+    style={{
+      display: "flex",
+      justifyContent: "flex-start",
+    }}
+  >
+    <div
+      style={{
+        maxWidth: "88%",
+        padding: "14px 17px",
+        borderRadius: "20px 20px 20px 5px",
+        background: "rgba(255,255,255,0.07)",
+        border: "1px solid rgba(255,255,255,0.09)",
+        color: "rgba(255,255,255,0.72)",
+        fontSize: "13px",
+        lineHeight: 1.55,
+        boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+      }}
+    >
+      {isFirstMessage ? (
+        <>
+          <div
+            style={{
+              fontWeight: 600,
+              color: "rgba(255,255,255,0.85)",
+              marginBottom: "5px",
+            }}
+          >
+            FriendBot is waking up ✦
+          </div>
+
+          <div>
+            The first response can take up to 50 seconds.
+            <br />
+            Kindly wait — it gets much faster after that. 🌙
+          </div>
+        </>
+      ) : (
+        <>
+          <span>FriendBot is thinking </span>
+          <span>•••</span>
+        </>
+      )}
+    </div>
+  </div>
+)}
 
             <div ref={messagesEndRef} />
           </div>

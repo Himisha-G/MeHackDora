@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import guidebotBg from "@/assets/guidebot-bg.png";
+import { AIAccessModal } from "@/components/AIAccessModal";
+import { useAIAccess } from "@/hooks/useAIAccess";
 
 export const Route = createFileRoute("/guidebot")({
   head: () => ({
@@ -32,36 +34,12 @@ type Mood = {
 };
 
 const moods: Mood[] = [
-  {
-    id: "happy",
-    label: "Happy",
-    emoji: "😊",
-  },
-  {
-    id: "sad",
-    label: "Sad",
-    emoji: "😔",
-  },
-  {
-    id: "anxious",
-    label: "Anxious",
-    emoji: "😟",
-  },
-  {
-    id: "irritable",
-    label: "Irritable",
-    emoji: "😠",
-  },
-  {
-    id: "calm",
-    label: "Calm",
-    emoji: "😌",
-  },
-  {
-    id: "neutral",
-    label: "Neutral",
-    emoji: "😐",
-  },
+  { id: "happy", label: "Happy", emoji: "😊" },
+  { id: "sad", label: "Sad", emoji: "😔" },
+  { id: "anxious", label: "Anxious", emoji: "😟" },
+  { id: "irritable", label: "Irritable", emoji: "😠" },
+  { id: "calm", label: "Calm", emoji: "😌" },
+  { id: "neutral", label: "Neutral", emoji: "😐" },
 ];
 
 type Message = {
@@ -69,8 +47,6 @@ type Message = {
   role: "user" | "bot";
   text: string;
 };
-
-
 
 function getUserId() {
   const existing = localStorage.getItem("ananda_user_uuid");
@@ -120,8 +96,45 @@ function GuideBotPage() {
   const [showMoods, setShowMoods] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isFirstMessage, setIsFirstMessage] = useState(true);
+  const [userUuid, setUserUuid] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // ---------------------------------------------------------
+  // ACCESS CONTROL — free tier first, then judge code / own key
+  // ---------------------------------------------------------
+  const {
+    mode,
+    hasOverride,
+    accessToken,
+    ownApiKey,
+    refreshAccess,
+
+    freeRemaining,
+    freeLimit,
+    freeExhausted,
+    fetchFreeUsage,
+    setFreeRemaining,
+  } = useAIAccess();
+
+  const [showAccessModal, setShowAccessModal] = useState(false);
+
+  useEffect(() => {
+    const uuid = getUserId();
+    setUserUuid(uuid);
+    // Check remaining free messages right away so the counter is
+    // accurate before the person even sends their first message.
+    fetchFreeUsage(uuid);
+  }, [fetchFreeUsage]);
+
+  // If someone already used up their free messages in an earlier visit
+  // and has no judge code / own key stored, greet them with the modal
+  // instead of letting them send a message that'll just bounce with 402.
+  useEffect(() => {
+    if (freeExhausted && !hasOverride) {
+      setShowAccessModal(true);
+    }
+  }, [freeExhausted, hasOverride]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
@@ -134,6 +147,19 @@ function GuideBotPage() {
 
     if (!text || loading) return;
 
+    if (!userUuid) {
+      console.error("User UUID has not been initialized yet.");
+      return;
+    }
+
+    // Only block proactively once we KNOW the free tier is exhausted
+    // and there's no judge code / own key in play. Otherwise let the
+    // request go through — the backend is the source of truth.
+    if (freeExhausted && !hasOverride) {
+      setShowAccessModal(true);
+      return;
+    }
+
     const userMessage: Message = {
       id: crypto.randomUUID(),
       role: "user",
@@ -145,8 +171,6 @@ function GuideBotPage() {
     setLoading(true);
 
     try {
-      const userUuid = getUserId();
-
       const moodContext = selectedMood
         ? `The user's current mood is "${selectedMood.label}".`
         : "The user has not selected a mood.";
@@ -167,10 +191,26 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
           user_uuid: userUuid,
           zone_name: "home",
           prompt,
+          ...(mode === "session" && accessToken
+            ? { access_token: accessToken }
+            : {}),
+          ...(mode === "own-key" && ownApiKey
+            ? { user_api_key: ownApiKey }
+            : {}),
         }),
       });
 
       if (!response.ok) {
+        // 402 = free tier exhausted. 400/401/429/502 = a judge token
+        // or own-key request was rejected/expired/rate-limited server-side.
+        if ([400, 401, 402, 429, 502].includes(response.status)) {
+          if (response.status === 402) {
+            setFreeRemaining(0);
+          }
+
+          setShowAccessModal(true);
+        }
+
         throw new Error(`Server returned ${response.status}`);
       }
 
@@ -198,7 +238,20 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
         },
       ]);
 
-setIsFirstMessage(false);
+      setIsFirstMessage(false);
+
+      // Keep the "X free messages left" note in sync after every
+      // successful free-tier send. This also self-heals the counter
+      // if the initial /free-usage fetch on mount silently failed or
+      // hadn't resolved yet (e.g. Render cold start) — the backend's
+      // /chat free-tier route returns both fields on every response.
+      if (typeof data.free_remaining === "number") {
+        setFreeRemaining(data.free_remaining);
+      }
+
+      if (typeof data.free_limit === "number") {
+
+      }
     } catch (error) {
       console.error("GuideBot error:", error);
 
@@ -300,6 +353,19 @@ setIsFirstMessage(false);
               </p>
             </div>
           </div>
+
+          {/* Free-message counter — only shown while on the free tier */}
+          {!hasOverride && freeRemaining !== null && freeLimit !== null && (
+            <div
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
+                freeRemaining <= 3
+                  ? "border-red-300/25 bg-red-300/10 text-red-200/90"
+                  : "border-white/10 bg-white/[0.06] text-white/55"
+              }`}
+            >
+              {freeRemaining}/{freeLimit} free left
+            </div>
+          )}
         </header>
 
         {/* CHAT */}
@@ -348,46 +414,44 @@ setIsFirstMessage(false);
             </div>
           ))}
 
-          {/* Thinking */}
           {/* Thinking / Render wake-up message */}
-{loading && (
-  <div className="flex justify-start">
-    <div
-      className="
-        max-w-[88%]
-        rounded-2xl
-        rounded-bl-md
-        border
-        border-amber-200/10
-        bg-white/[0.08]
-        px-4
-        py-3
-        shadow-sm
-      "
-    >
-      <div className="mb-2 text-[11px] font-medium text-amber-300/80">
-        GuideBot
-      </div>
+          {loading && (
+            <div className="flex justify-start">
+              <div
+                className="
+                  max-w-[88%]
+                  rounded-2xl
+                  rounded-bl-md
+                  border
+                  border-amber-200/10
+                  bg-white/[0.08]
+                  px-4
+                  py-3
+                  shadow-sm
+                "
+              >
+                <div className="mb-2 text-[11px] font-medium text-amber-300/80">
+                  GuideBot
+                </div>
 
-      <div className="flex items-center gap-2">
-        {/* Animated dots */}
-        <div className="flex gap-1.5">
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50 [animation-delay:-0.3s]" />
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50 [animation-delay:-0.15s]" />
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50" />
-        </div>
+                <div className="flex items-center gap-2">
+                  <div className="flex gap-1.5">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50 [animation-delay:-0.3s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50 [animation-delay:-0.15s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white/50" />
+                  </div>
 
-        {isFirstMessage && (
-          <span className="ml-1 text-xs leading-relaxed text-white/50">
-            Your first message may take up to 50 seconds.
-            <br />
-            Please wait — it gets much faster after that. 🌿
-          </span>
-        )}
-      </div>
-    </div>
-  </div>
-)}
+                  {isFirstMessage && (
+                    <span className="ml-1 text-xs leading-relaxed text-white/50">
+                      Your first message may take up to 50 seconds.
+                      <br />
+                      Please wait — it gets much faster after that. 🌿
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           <div ref={messagesEndRef} />
         </div>
@@ -416,7 +480,6 @@ setIsFirstMessage(false);
             "
           >
             <div className="flex items-center gap-3">
-              {/* Big mood emoji */}
               <div
                 className="
                   flex
@@ -598,11 +661,25 @@ setIsFirstMessage(false);
             <span className="text-xs text-white/30">✦</span>
 
             <p className="text-[11px] text-white/35">
-              A safe little space to figure things out.
+              {hasOverride
+                ? "A safe little space to figure things out."
+                : freeRemaining !== null && freeLimit !== null
+                ? `${freeRemaining} of ${freeLimit} free messages left · a safe little space to figure things out.`
+                : "A safe little space to figure things out."}
             </p>
           </div>
         </div>
       </section>
+
+      {showAccessModal && (
+        <AIAccessModal
+          freeLimit={freeLimit}
+          onGranted={() => {
+            refreshAccess();
+            setShowAccessModal(false);
+          }}
+        />
+      )}
     </main>
   );
 }

@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import friendBotBg from "@/assets/friendBot-bg.png";
+import { AIAccessModal } from "@/components/AIAccessModal";
+import { useAIAccess } from "@/hooks/useAIAccess";
 
 export const Route = createFileRoute("/friendbot")({
   head: () => ({
@@ -90,11 +92,44 @@ function FriendBotWorld() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isFirstMessage, setIsFirstMessage] = useState(true);
-  const [showWarmupNotice, setShowWarmupNotice] = useState(true);
+
+  // ---------------------------------------------------------
+  // ACCESS CONTROL — free tier first, then judge code / own key
+  // ---------------------------------------------------------
+  const {
+    mode,
+    hasOverride,
+    accessToken,
+    ownApiKey,
+    refreshAccess,
+
+    freeRemaining,
+    freeLimit,
+    freeExhausted,
+    fetchFreeUsage,
+    setFreeRemaining,
+  } = useAIAccess();
+
+  const [showAccessModal, setShowAccessModal] = useState(false);
 
   useEffect(() => {
-    setUserUUID(getUserUUID());
-  }, []);
+    const uuid = getUserUUID();
+    setUserUUID(uuid);
+    // Check how many free messages remain right away, so the
+    // "X free messages left" note is accurate from the first render
+    // instead of only updating after the first successful send.
+    fetchFreeUsage(uuid);
+  }, [fetchFreeUsage]);
+
+  // If someone already burned through their free messages in an
+  // earlier visit and doesn't have a judge code / own key stored,
+  // greet them with the modal on load rather than letting them send
+  // a message that's just going to bounce with a 402.
+  useEffect(() => {
+    if (freeExhausted && !hasOverride) {
+      setShowAccessModal(true);
+    }
+  }, [freeExhausted, hasOverride]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
@@ -109,6 +144,14 @@ function FriendBotWorld() {
 
     if (!userUUID) {
       console.error("User UUID has not been initialized yet.");
+      return;
+    }
+
+    // Only block proactively once we KNOW the free tier is exhausted
+    // and there's no judge code / own key in play. Otherwise let the
+    // request go through — the backend is the source of truth.
+    if (freeExhausted && !hasOverride) {
+      setShowAccessModal(true);
       return;
     }
 
@@ -132,10 +175,27 @@ function FriendBotWorld() {
           user_uuid: userUUID,
           zone_name: "chill",
           prompt,
+          ...(mode === "session" && accessToken
+            ? { access_token: accessToken }
+            : {}),
+          ...(mode === "own-key" && ownApiKey
+            ? { user_api_key: ownApiKey }
+            : {}),
         }),
       });
 
       if (!response.ok) {
+        // 402 = free tier exhausted (your backend's FREE_LIMIT_REACHED).
+        // 400/401/429/502 = a judge token or own-key request was
+        // rejected/expired/rate-limited server-side.
+        if ([400, 401, 402, 429, 502].includes(response.status)) {
+          if (response.status === 402) {
+            setFreeRemaining(0);
+          }
+
+          setShowAccessModal(true);
+        }
+
         throw new Error(`Backend returned ${response.status}`);
       }
 
@@ -147,21 +207,16 @@ function FriendBotWorld() {
        * {
        *   thread_id: "...",
        *   messages: [
-       *      {
-       *        type: "human",
-       *        content: "..."
-       *      },
-       *      {
-       *        type: "ai",
-       *        content: "..."
-       *      }
-       *   ]
+       *      { type: "human", content: "..." },
+       *      { type: "ai", content: "..." }
+       *   ],
+       *   free_remaining?: number,   // only present on the free-tier route
+       *   free_limit?: number
        * }
        */
 
       const backendMessages = Array.isArray(data.messages) ? data.messages : [];
 
-      // Find the latest AI message returned by the backend.
       const latestAIMessage = [...backendMessages]
         .reverse()
         .find((message) => message?.type === "ai");
@@ -182,7 +237,12 @@ function FriendBotWorld() {
 
       setMessages((prev) => [...prev, botMessage]);
       setIsFirstMessage(false);
-setShowWarmupNotice(false);
+
+      // Keep the "X free messages left" note in sync after every
+      // successful free-tier send.
+      if (typeof data.free_remaining === "number") {
+        setFreeRemaining(data.free_remaining);
+      }
     } catch (error) {
       console.error("FriendBot error:", error);
 
@@ -309,7 +369,7 @@ setShowWarmupNotice(false);
               ✦
             </div>
 
-            <div style={{ minWidth: 0 }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
               <div
                 style={{
                   display: "flex",
@@ -349,6 +409,34 @@ setShowWarmupNotice(false);
                 A little company whenever you need it
               </p>
             </div>
+
+            {/* Free-message counter — only shown while on the free tier */}
+            {!hasOverride && freeRemaining !== null && freeLimit !== null && (
+              <div
+                style={{
+                  flexShrink: 0,
+                  padding: "6px 12px",
+                  borderRadius: "999px",
+                  background:
+                    freeRemaining <= 3
+                      ? "rgba(255,120,120,0.12)"
+                      : "rgba(255,255,255,0.06)",
+                  border:
+                    freeRemaining <= 3
+                      ? "1px solid rgba(255,120,120,0.25)"
+                      : "1px solid rgba(255,255,255,0.1)",
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  color:
+                    freeRemaining <= 3
+                      ? "rgba(255,180,180,0.9)"
+                      : "rgba(255,255,255,0.55)",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {freeRemaining}/{freeLimit} free left
+              </div>
+            )}
           </header>
 
           {/* Messages */}
@@ -424,55 +512,54 @@ setShowWarmupNotice(false);
               );
             })}
 
-            {/* Typing indicator */}
             {/* Typing / warm-up indicator */}
-{isSending && (
-  <div
-    style={{
-      display: "flex",
-      justifyContent: "flex-start",
-    }}
-  >
-    <div
-      style={{
-        maxWidth: "88%",
-        padding: "14px 17px",
-        borderRadius: "20px 20px 20px 5px",
-        background: "rgba(255,255,255,0.07)",
-        border: "1px solid rgba(255,255,255,0.09)",
-        color: "rgba(255,255,255,0.72)",
-        fontSize: "13px",
-        lineHeight: 1.55,
-        boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
-      }}
-    >
-      {isFirstMessage ? (
-        <>
-          <div
-            style={{
-              fontWeight: 600,
-              color: "rgba(255,255,255,0.85)",
-              marginBottom: "5px",
-            }}
-          >
-            FriendBot is waking up ✦
-          </div>
+            {isSending && (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-start",
+                }}
+              >
+                <div
+                  style={{
+                    maxWidth: "88%",
+                    padding: "14px 17px",
+                    borderRadius: "20px 20px 20px 5px",
+                    background: "rgba(255,255,255,0.07)",
+                    border: "1px solid rgba(255,255,255,0.09)",
+                    color: "rgba(255,255,255,0.72)",
+                    fontSize: "13px",
+                    lineHeight: 1.55,
+                    boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                  }}
+                >
+                  {isFirstMessage ? (
+                    <>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          color: "rgba(255,255,255,0.85)",
+                          marginBottom: "5px",
+                        }}
+                      >
+                        FriendBot is waking up ✦
+                      </div>
 
-          <div>
-            The first response can take up to 50 seconds.
-            <br />
-            Kindly wait — it gets much faster after that. 🌙
-          </div>
-        </>
-      ) : (
-        <>
-          <span>FriendBot is thinking </span>
-          <span>•••</span>
-        </>
-      )}
-    </div>
-  </div>
-)}
+                      <div>
+                        The first response can take up to 50 seconds.
+                        <br />
+                        Kindly wait — it gets much faster after that. 🌙
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <span>FriendBot is thinking </span>
+                      <span>•••</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
 
             <div ref={messagesEndRef} />
           </div>
@@ -573,7 +660,11 @@ setShowWarmupNotice(false);
                 color: "rgba(255,255,255,0.38)",
               }}
             >
-              ✦ A safe little space to talk · Your identity stays anonymous
+              {hasOverride
+                ? "✦ A safe little space to talk · Your identity stays anonymous"
+                : freeRemaining !== null && freeLimit !== null
+                ? `✦ ${freeRemaining} of ${freeLimit} free messages left · Your identity stays anonymous`
+                : "✦ A safe little space to talk · Your identity stays anonymous"}
             </div>
           </div>
         </section>
@@ -618,6 +709,19 @@ setShowWarmupNotice(false);
           }
         }
       `}</style>
+
+      {showAccessModal && (
+        <AIAccessModal
+          freeLimit={freeLimit}
+          onGranted={() => {
+            // The modal has a separate useAIAccess instance.
+            // Refresh this page's hook so sendMessage immediately sees
+            // the newly stored token/key.
+            refreshAccess();
+            setShowAccessModal(false);
+          }}
+        />
+      )}
     </main>
   );
 }

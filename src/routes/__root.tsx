@@ -11,6 +11,10 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { ProfileModal } from "@/components/auth/ProfileModal";
+import { ProfilePill } from "@/components/auth/ProfilePill";
+import { Toaster } from "sonner";
 
 function NotFoundComponent() {
   return (
@@ -81,13 +85,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { title: "Mental Wellness Village" },
+        { title: "Ananda — Mental Wellness Village" },
         {
           name: "description",
           content:
             "A gentle village of islands for your mind: GuideBot, FriendBot, ActivityZone and Connect.",
         },
-        { property: "og:title", content: "Mental Wellness Village" },
+        { property: "og:title", content: "Ananda — Mental Wellness Village" },
         {
           property: "og:description",
           content:
@@ -141,8 +145,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthProvider>
+        <Outlet />
+        <ProfilePill />
+        <ProfileModal />
+        <Toaster richColors position="top-center" />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

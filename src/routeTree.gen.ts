@@ -15,7 +15,9 @@ import { Route as ColoringRouteImport } from './routes/coloring'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as FriendbotRouteImport } from './routes/friendbot'
 import { Route as GuidebotRouteImport } from './routes/guidebot'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotesRouteImport } from './routes/notes'
+import { Route as SignupRouteImport } from './routes/signup'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,9 +49,19 @@ const GuidebotRoute = GuidebotRouteImport.update({
   path: '/guidebot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotesRoute = NotesRouteImport.update({
   id: '/notes',
   path: '/notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -60,7 +72,9 @@ export interface FileRoutesByFullPath {
   '/connect': typeof ConnectRoute
   '/friendbot': typeof FriendbotRoute
   '/guidebot': typeof GuidebotRoute
+  '/login': typeof LoginRoute
   '/notes': typeof NotesRoute
+  '/signup': typeof SignupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,7 +83,9 @@ export interface FileRoutesByTo {
   '/connect': typeof ConnectRoute
   '/friendbot': typeof FriendbotRoute
   '/guidebot': typeof GuidebotRoute
+  '/login': typeof LoginRoute
   '/notes': typeof NotesRoute
+  '/signup': typeof SignupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,7 +95,9 @@ export interface FileRoutesById {
   '/connect': typeof ConnectRoute
   '/friendbot': typeof FriendbotRoute
   '/guidebot': typeof GuidebotRoute
+  '/login': typeof LoginRoute
   '/notes': typeof NotesRoute
+  '/signup': typeof SignupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,7 +108,9 @@ export interface FileRouteTypes {
     | '/connect'
     | '/friendbot'
     | '/guidebot'
+    | '/login'
     | '/notes'
+    | '/signup'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -99,7 +119,9 @@ export interface FileRouteTypes {
     | '/connect'
     | '/friendbot'
     | '/guidebot'
+    | '/login'
     | '/notes'
+    | '/signup'
   id:
     | '__root__'
     | '/'
@@ -108,7 +130,9 @@ export interface FileRouteTypes {
     | '/connect'
     | '/friendbot'
     | '/guidebot'
+    | '/login'
     | '/notes'
+    | '/signup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,7 +142,9 @@ export interface RootRouteChildren {
   ConnectRoute: typeof ConnectRoute
   FriendbotRoute: typeof FriendbotRoute
   GuidebotRoute: typeof GuidebotRoute
+  LoginRoute: typeof LoginRoute
   NotesRoute: typeof NotesRoute
+  SignupRoute: typeof SignupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,11 +191,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidebotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/notes': {
       id: '/notes'
       path: '/notes'
       fullPath: '/notes'
       preLoaderRoute: typeof NotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -182,7 +222,9 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectRoute: ConnectRoute,
   FriendbotRoute: FriendbotRoute,
   GuidebotRoute: GuidebotRoute,
+  LoginRoute: LoginRoute,
   NotesRoute: NotesRoute,
+  SignupRoute: SignupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

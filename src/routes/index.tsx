@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Bot, ChevronDown, HeartHandshake, Sparkle, Users } from "lucide-react";
+import { Bot, HeartHandshake, Sparkle, Users, Loader2 } from "lucide-react";
 import villageAsset from "@/assets/village.png";
 import { Hotspot } from "@/components/village/Hotspot";
 import { Fireflies } from "@/components/village/Fireflies";
 import { StarTrail } from "@/components/village/StarTrail";
 import { FeatureSections } from "@/components/village/FeatureSections";
 import { ScrollToExplore } from "@/components/village/ScrollToExplore";
+import { useAuth } from "@/contexts/AuthContext";
+import { VillageGate } from "@/components/auth/VillageGate";
+import { ProfilePill } from "@/components/auth/ProfilePill";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,6 +34,7 @@ export const Route = createFileRoute("/")({
 });
 
 function VillageHome() {
+  const { isAuthenticated, isLoading } = useAuth();
   const frameRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [scrollY, setScrollY] = useState(0);
@@ -61,7 +65,23 @@ function VillageHome() {
       el.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [isAuthenticated]);
+
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-[#0a0d18] flex items-center justify-center text-white">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="size-8 animate-spin text-amber-400" />
+          <span className="text-sm text-white/70 font-medium">Entering Ananda Sanctuary...</span>
+        </div>
+      </main>
+    );
+  }
+
+  // Gate the village until authenticated with Google
+  if (!isAuthenticated) {
+    return <VillageGate />;
+  }
 
   return (
     <main className="min-h-screen bg-village-ink relative">

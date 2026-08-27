@@ -2,7 +2,15 @@ import { useState } from "react";
 
 const COLORS = ["#f3e6c4", "#e8d9ae", "#d9c398", "#c9b28c", "#b7c9a8", "#d9b8c4", "#b9c8d1", "#cbb6d6", "#e0c68c"];
 
-export default function NoteCard({ note, onUpdate, onDelete, onPermanentDelete, view }) {
+interface NoteCardProps {
+  note: any;
+  onUpdate: (id: string, updates: any) => void;
+  onDelete: (id: string) => void;
+  onPermanentDelete: (id: string) => void;
+  view: string;
+}
+
+export default function NoteCard({ note, onUpdate, onDelete, onPermanentDelete, view }: NoteCardProps) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(note.title);
   const [body, setBody] = useState(note.body);

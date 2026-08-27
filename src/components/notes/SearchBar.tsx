@@ -1,4 +1,10 @@
-export default function SearchBar({ value, onChange, onToggleSidebar }) {
+interface SearchBarProps {
+  value: string;
+  onChange: (val: string) => void;
+  onToggleSidebar: () => void;
+}
+
+export default function SearchBar({ value, onChange, onToggleSidebar }: SearchBarProps) {
   return (
     <div className="search-bar">
       <button className="icon-btn" onClick={onToggleSidebar} title="Menu">

@@ -2,16 +2,20 @@ import { useState, useRef, useEffect } from "react";
 
 const COLORS = ["#f3e6c4", "#e8d9ae", "#d9c398", "#c9b28c", "#b7c9a8", "#d9b8c4", "#b9c8d1", "#cbb6d6", "#e0c68c"];
 
-export default function NoteComposer({ onCreate }) {
+interface NoteComposerProps {
+  onCreate: (data: { title: string; body: string; color: string }) => void;
+}
+
+export default function NoteComposer({ onCreate }: NoteComposerProps) {
   const [expanded, setExpanded] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [color, setColor] = useState("#f3e6c4");
-  const wrapperRef = useRef(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    function handleClickOutside(e) {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+    function handleClickOutside(e: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         submitIfNeeded();
       }
     }

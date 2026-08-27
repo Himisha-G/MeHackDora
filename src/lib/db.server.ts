@@ -1,12 +1,12 @@
 import { MongoClient, type Db } from "mongodb";
 
-const uri = process.env.MONGODB_URI;
+const uri = process.env["MONGODB_URI"];
 
 if (!uri) {
   throw new Error("MONGODB_URI is not set in .env");
 }
 
-const dbName = process.env.MONGODB_DB || "mehackdora";
+const dbName = process.env["MONGODB_DB"] || "mehackdora";
 
 let client: MongoClient | undefined;
 let db: Db | undefined;
@@ -16,7 +16,7 @@ export async function getDb(): Promise<Db> {
     return db;
   }
 
-  client = new MongoClient(uri);
+  client = new MongoClient(uri!);
   await client.connect();
 
   db = client.db(dbName);

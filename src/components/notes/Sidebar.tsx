@@ -11,7 +11,13 @@ const NAV_ITEMS = [
   // { id: "reminders", label: "Reminders", icon: "⏰" }, // example future module
 ];
 
-export default function Sidebar({ activeView, onSelectView, isOpen }) {
+interface SidebarProps {
+  activeView: string;
+  onSelectView: (id: any) => void;
+  isOpen: boolean;
+}
+
+export default function Sidebar({ activeView, onSelectView, isOpen }: SidebarProps) {
   return (
     <aside className={`sidebar ${isOpen ? "open" : "closed"}`}>
       <nav>

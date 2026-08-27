@@ -37,6 +37,7 @@ declare global {
 interface GoogleLoginButtonProps {
   text?: "signin_with" | "signup_with" | "continue_with";
   theme?: "outline" | "filled_blue" | "filled_black";
+  width?: number;
   onSuccess?: () => void;
   className?: string;
 }
@@ -44,6 +45,7 @@ interface GoogleLoginButtonProps {
 export function GoogleLoginButton({
   text = "continue_with",
   theme = "outline",
+  width = 220,
   onSuccess,
   className = "",
 }: GoogleLoginButtonProps) {
@@ -96,14 +98,14 @@ export function GoogleLoginButton({
         size: "large",
         text: text,
         shape: "pill",
-        width: 280,
+        width: width,
         logo_alignment: "left",
       });
       setGisRendered(true);
     } catch (e) {
       console.warn("Could not render Google button:", e);
     }
-  }, [clientId, handleCredentialResponse, text, theme]);
+  }, [clientId, handleCredentialResponse, text, theme, width]);
 
   useEffect(() => {
     if (window.google?.accounts?.id) {

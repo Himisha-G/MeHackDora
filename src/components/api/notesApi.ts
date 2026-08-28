@@ -1,11 +1,25 @@
-function getBaseUrl(): string {
-  const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
-  if (envUrl) {
-    let url = envUrl;
+function getBackendUrl(): string {
+  const envApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+  if (envApiUrl) {
+    let url = envApiUrl;
     if (!url.startsWith("http://") && !url.startsWith("https://")) {
       url = `http://${url}`;
     }
     return `${url.replace(/\/+$/, "")}/notes`;
+  }
+
+  const envAuthUrl = (import.meta.env.VITE_AUTH_BACKEND_URL as string | undefined)?.trim();
+  if (envAuthUrl) {
+    let url = envAuthUrl;
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+      url = `https://${url}`;
+    }
+    url = url.replace(/\/+$/, "");
+    url = url.replace(/\/api\/auth$/, "").replace(/\/auth$/, "");
+    if (!url.includes("/api")) {
+      url = `${url}/api`;
+    }
+    return `${url}/notes`;
   }
 
   if (typeof window !== "undefined") {
@@ -17,7 +31,7 @@ function getBaseUrl(): string {
     }
   }
 
-  return "/api/notes";
+  return "https://ananda-auth-backend-production.up.railway.app/api/notes";
 }
 
 async function handle(res: Response) {
@@ -48,12 +62,12 @@ export const notesApi = {
       params.set("search", search);
     }
 
-    const baseUrl = getBaseUrl();
+    const baseUrl = getBackendUrl();
     return fetch(`${baseUrl}?${params.toString()}`).then(handle);
   },
 
   create: (note: unknown) => {
-    const baseUrl = getBaseUrl();
+    const baseUrl = getBackendUrl();
     return fetch(baseUrl, {
       method: "POST",
       headers: {
@@ -64,7 +78,7 @@ export const notesApi = {
   },
 
   update: (id: string, updates: unknown) => {
-    const baseUrl = getBaseUrl();
+    const baseUrl = getBackendUrl();
     return fetch(`${baseUrl}/${id}`, {
       method: "PATCH",
       headers: {
@@ -75,7 +89,7 @@ export const notesApi = {
   },
 
   remove: (id: string, { hard = false }: { hard?: boolean } = {}) => {
-    const baseUrl = getBaseUrl();
+    const baseUrl = getBackendUrl();
     return fetch(`${baseUrl}/${id}${hard ? "?hard=true" : ""}`, {
       method: "DELETE",
     }).then(handle);

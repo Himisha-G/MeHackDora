@@ -27,14 +27,28 @@ export type CreateConfessionInput = {
   pinnedStyle?: "pin" | "clip" | "tape";
 };
 
-function getBaseUrl(): string {
-  const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
-  if (envUrl) {
-    let url = envUrl;
+function getBackendUrl(): string {
+  const envApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+  if (envApiUrl) {
+    let url = envApiUrl;
     if (!url.startsWith("http://") && !url.startsWith("https://")) {
-      url = `http://${url}`;
+      url = `https://${url}`;
     }
     return `${url.replace(/\/+$/, "")}/confessions`;
+  }
+
+  const envAuthUrl = (import.meta.env.VITE_AUTH_BACKEND_URL as string | undefined)?.trim();
+  if (envAuthUrl) {
+    let url = envAuthUrl;
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+      url = `https://${url}`;
+    }
+    url = url.replace(/\/+$/, "");
+    url = url.replace(/\/api\/auth$/, "").replace(/\/auth$/, "");
+    if (!url.includes("/api")) {
+      url = `${url}/api`;
+    }
+    return `${url}/confessions`;
   }
 
   if (typeof window !== "undefined") {
@@ -46,7 +60,7 @@ function getBaseUrl(): string {
     }
   }
 
-  return "/api/confessions";
+  return "https://ananda-auth-backend-production.up.railway.app/api/confessions";
 }
 
 async function handle(res: Response) {
@@ -82,7 +96,7 @@ export const confessionsApi = {
       params.set("sortBy", sortBy);
     }
 
-    const baseUrl = getBaseUrl();
+    const baseUrl = getBackendUrl();
     const query = params.toString();
     const url = query ? `${baseUrl}?${query}` : baseUrl;
 
@@ -90,7 +104,7 @@ export const confessionsApi = {
   },
 
   create: (confession: CreateConfessionInput): Promise<Confession> => {
-    const baseUrl = getBaseUrl();
+    const baseUrl = getBackendUrl();
     return fetch(baseUrl, {
       method: "POST",
       headers: {
@@ -104,7 +118,7 @@ export const confessionsApi = {
     id: string,
     type: "candle" | "hug" | "support"
   ): Promise<Confession> => {
-    const baseUrl = getBaseUrl();
+    const baseUrl = getBackendUrl();
     return fetch(`${baseUrl}/${id}/react`, {
       method: "POST",
       headers: {

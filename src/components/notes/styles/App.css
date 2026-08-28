@@ -2,10 +2,13 @@
   box-sizing: border-box;
 }
 
-/* ---------- App shell ---------- */
+/* =========================================================
+   APP SHELL & BACKGROUND
+   ========================================================= */
 
 .app {
   display: flex;
+  flex-direction: column;
   height: 100vh;
   overflow: hidden;
 
@@ -14,6 +17,325 @@
   background-size: cover;
   background-repeat: no-repeat;
   background-attachment: fixed;
+  position: relative;
+}
+
+.app-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 7, 4, 0.45);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* =========================================================
+   LIBRARY TOP NAVIGATION
+   ========================================================= */
+
+.library-top-navbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 16, 8, 0.92),
+    rgba(34, 22, 11, 0.84)
+  );
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.nav-left-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-back-activity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(243, 230, 196, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  color: #f3e6c4;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-back-activity:hover {
+  background: rgba(243, 230, 196, 0.22);
+  color: #fff;
+  border-color: rgba(212, 175, 55, 0.8);
+  transform: translateX(-2px);
+}
+
+.library-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.library-brand-icon {
+  font-size: 22px;
+}
+
+.library-brand-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f6e9c8;
+  letter-spacing: 0.8px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.library-brand-subtitle {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  color: #c9b28c;
+  display: block;
+}
+
+/* Tab Switcher in Navbar */
+
+.library-nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(14, 9, 4, 0.65);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.nav-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: #d1be9a;
+  padding: 7px 18px;
+  border-radius: 999px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-tab-btn:hover {
+  color: #fff;
+  background: rgba(243, 230, 196, 0.1);
+}
+
+.nav-tab-btn.active {
+  background: linear-gradient(135deg, #c79a3d, #8f681e);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* =========================================================
+   LIBRARY ENTRANCE HUB (2 Options)
+   ========================================================= */
+
+.library-hub-container {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.library-hub-hero {
+  text-align: center;
+  max-width: 680px;
+  margin-bottom: 40px;
+}
+
+.hub-emblem {
+  font-size: 42px;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+
+.hub-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 38px;
+  font-weight: 800;
+  color: #fbf5e5;
+  letter-spacing: 1px;
+  margin: 0 0 10px;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+}
+
+.hub-subtitle {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 18px;
+  color: #e5d3ab;
+  line-height: 1.6;
+  font-style: italic;
+  margin: 0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Grand Option Cards Grid */
+
+.library-hub-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.hub-option-card {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(45, 30, 15, 0.88),
+    rgba(25, 17, 8, 0.94)
+  );
+  border: 1.5px solid rgba(212, 175, 55, 0.4);
+  border-radius: 18px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.55),
+    inset 0 0 20px rgba(212, 175, 55, 0.08);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.hub-option-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(212, 175, 55, 0.85);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.7),
+    0 0 24px rgba(212, 175, 55, 0.25);
+}
+
+.hub-option-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 0%,
+    rgba(212, 175, 55, 0.18),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.hub-option-card:hover .hub-option-glow {
+  opacity: 1;
+}
+
+.hub-card-icon-wrapper {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f3e6c4, #dfc68c);
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  transition: transform 0.3s ease;
+}
+
+.hub-option-card:hover .hub-card-icon-wrapper {
+  transform: scale(1.1) rotate(4deg);
+}
+
+.hub-card-badge {
+  display: inline-block;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #dfc68c;
+  background: rgba(212, 175, 55, 0.15);
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  margin-bottom: 12px;
+}
+
+.hub-card-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 12px;
+  letter-spacing: 0.5px;
+}
+
+.hub-card-desc {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 15.5px;
+  color: #d1be9a;
+  line-height: 1.6;
+  margin: 0 0 24px;
+  flex: 1;
+}
+
+.btn-enter-hub-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #d4af37, #9b7222);
+  color: #fff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 999px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: all 0.25s ease;
+}
+
+.btn-enter-hub-option:hover {
+  background: linear-gradient(135deg, #e4c251, #b0832a);
+  transform: scale(1.04);
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+}
+
+/* =========================================================
+   JOURNALING VIEW (Notes app layout)
+   ========================================================= */
+
+.journaling-body-layout {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex: 1;
+  overflow: hidden;
 }
 
 /* ---------- Sidebar ---------- */
@@ -26,10 +348,10 @@
   overflow: hidden;
   background: linear-gradient(
     180deg,
-    rgba(41, 28, 14, 0.82),
-    rgba(26, 18, 8, 0.88)
+    rgba(41, 28, 14, 0.88),
+    rgba(26, 18, 8, 0.94)
   );
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
   border-right: 1px solid rgba(201, 168, 106, 0.35);
 }
 
@@ -55,6 +377,7 @@
   letter-spacing: 0.3px;
   text-align: left;
   color: #e8dcc0;
+  cursor: pointer;
 }
 
 .sidebar-item:hover {
@@ -104,6 +427,9 @@
   font-size: 15.5px;
   font-family: "EB Garamond", Georgia, serif;
   color: #3b2a18;
+  border: none;
+  background: transparent;
+  outline: none;
 }
 
 .search-bar input::placeholder {
@@ -119,13 +445,14 @@
   border-radius: 50%;
   line-height: 1;
   color: #5a4222;
+  cursor: pointer;
 }
 
 .icon-btn:hover {
   background: rgba(0, 0, 0, 0.08);
 }
 
-/* ---------- Composer ---------- */
+/* ---------- Note Composer ---------- */
 
 .composer {
   max-width: 600px;
@@ -177,6 +504,9 @@
   font-weight: 600;
   color: #3b2a18;
   margin-bottom: 6px;
+  border: none;
+  background: transparent;
+  outline: none;
 }
 
 .composer-title::placeholder {
@@ -199,6 +529,10 @@
   line-height: 1.7;
   color: #3f2d16;
   margin-bottom: 10px;
+  border: none;
+  background: transparent;
+  outline: none;
+  resize: vertical;
 }
 
 .composer-body::placeholder {
@@ -223,6 +557,7 @@
   border-radius: 50%;
   border: 1px solid rgba(90, 66, 34, 0.4);
   padding: 0;
+  cursor: pointer;
 }
 
 .swatch.selected {
@@ -239,6 +574,7 @@
   color: #4a3520;
   padding: 8px 18px;
   border-radius: 4px;
+  cursor: pointer;
 }
 
 .btn-close:hover {
@@ -327,6 +663,10 @@
   font-weight: 600;
   margin-bottom: 6px;
   color: #3b2a18;
+  border: 1px solid rgba(139, 106, 63, 0.4);
+  background: rgba(255, 255, 255, 0.5);
+  padding: 4px 8px;
+  border-radius: 4px;
 }
 
 .note-card-body-input {
@@ -334,6 +674,11 @@
   font-size: 14px;
   font-family: "EB Garamond", Georgia, serif;
   color: #3f2d16;
+  border: 1px solid rgba(139, 106, 63, 0.4);
+  background: rgba(255, 255, 255, 0.5);
+  padding: 6px 8px;
+  border-radius: 4px;
+  resize: vertical;
 }
 
 .note-card-toolbar {
@@ -366,7 +711,903 @@
   z-index: 10;
 }
 
-/* ---------- States ---------- */
+/* =========================================================
+   WALLS OF CONFESSION MAIN COMPONENT
+   ========================================================= */
+
+.wall-of-confessions-root {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px 80px;
+  display: flex;
+  flex-direction: column;
+  max-width: 1380px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Header Section */
+
+.wall-header-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 32px;
+  background: linear-gradient(
+    135deg,
+    rgba(38, 26, 12, 0.85),
+    rgba(22, 14, 6, 0.92)
+  );
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  margin-bottom: 24px;
+}
+
+.wall-tag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  color: #f6e9c8;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.wall-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #fbf5e5;
+  margin: 0 0 6px;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.wall-description {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 15.5px;
+  color: #d8c6a0;
+  margin: 0;
+  line-height: 1.5;
+  max-width: 650px;
+}
+
+.wall-description strong {
+  color: #fbf5e5;
+}
+
+.btn-open-composer {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #d4af37, #9b7222);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.4),
+    0 0 16px rgba(212, 175, 55, 0.35);
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.btn-open-composer:hover {
+  background: linear-gradient(135deg, #e4c251, #ad8127);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(212, 175, 55, 0.5);
+}
+
+/* Wall Controls Bar */
+
+.wall-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  background: rgba(26, 17, 8, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  padding: 12px 18px;
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+}
+
+.wall-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(243, 230, 196, 0.92);
+  border-radius: 999px;
+  padding: 6px 14px;
+  border: 1px solid rgba(139, 106, 63, 0.4);
+  width: 260px;
+}
+
+.wall-search-box input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 14.5px;
+  color: #3b2a18;
+}
+
+.wall-search-box input::placeholder {
+  color: #8a6a3f;
+  font-style: italic;
+}
+
+.clear-search-btn {
+  border: none;
+  background: transparent;
+  color: #8a6a3f;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.wall-category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wall-filter-pill {
+  background: rgba(243, 230, 196, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: #e5d3ab;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wall-filter-pill:hover {
+  background: rgba(243, 230, 196, 0.22);
+  color: #fff;
+}
+
+.wall-filter-pill.active {
+  background: linear-gradient(135deg, #c79a3d, #8f681e);
+  color: #fff;
+  border-color: #f6e9c8;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.wall-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wall-sort-group {
+  display: flex;
+  align-items: center;
+  background: rgba(14, 9, 4, 0.7);
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.wall-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: #d1be9a;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wall-sort-btn.active {
+  background: rgba(212, 175, 55, 0.25);
+  color: #fff;
+  font-weight: 600;
+}
+
+.wall-refresh-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(243, 230, 196, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: #f3e6c4;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wall-refresh-btn:hover {
+  background: rgba(243, 230, 196, 0.25);
+  color: #fff;
+}
+
+/* =========================================================
+   WALL MASONRY & HANGING CARDS
+   ========================================================= */
+
+.wall-board-container {
+  width: 100%;
+}
+
+.wall-masonry-grid {
+  column-count: 4;
+  column-gap: 22px;
+}
+
+@media (max-width: 1280px) {
+  .wall-masonry-grid {
+    column-count: 3;
+    column-gap: 18px;
+  }
+}
+
+@media (max-width: 860px) {
+  .wall-masonry-grid {
+    column-count: 2;
+    column-gap: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .wall-masonry-grid {
+    column-count: 1;
+  }
+}
+
+/* Hanging Note Wrapper */
+
+.confession-hanging-wrapper {
+  break-inside: avoid;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.confession-hanging-wrapper:hover {
+  transform: translateY(-4px) scale(1.02) !important;
+  z-index: 5;
+}
+
+/* Pin / Clip / Tape heads */
+
+.confession-pin-head {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  margin-bottom: -9px;
+}
+
+.confession-pin {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.pin-head {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffd700, #b8860b);
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+}
+
+.pin-shadow {
+  position: absolute;
+  top: 10px;
+  left: 6px;
+  width: 6px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+.confession-clip {
+  width: 18px;
+  height: 14px;
+  border: 2px solid #5c4327;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+.confession-tape {
+  width: 48px;
+  height: 14px;
+  background: rgba(255, 245, 205, 0.7);
+  border: 1px dashed rgba(180, 140, 60, 0.5);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transform: rotate(-3deg);
+}
+
+/* Parchment Card */
+
+.confession-card {
+  width: 100%;
+  border-radius: 6px;
+  padding: 18px 18px 14px;
+  border: 1px solid rgba(139, 106, 63, 0.45);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    inset 0 0 30px rgba(139, 106, 63, 0.08);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: #f5e6c8;
+}
+
+.confession-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed rgba(139, 106, 63, 0.3);
+  padding-bottom: 8px;
+}
+
+.confession-category-badge {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid;
+}
+
+.confession-word-count {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 11px;
+  font-style: italic;
+  color: #7d603a;
+}
+
+.confession-body-text {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #2e2010;
+  margin: 0 0 16px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.confession-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(139, 106, 63, 0.2);
+}
+
+.confession-time {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 11.5px;
+  color: #8c6e48;
+  font-style: italic;
+}
+
+.confession-reactions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.confession-react-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(139, 106, 63, 0.3);
+  border-radius: 999px;
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.confession-react-btn:hover {
+  background: rgba(255, 255, 255, 0.85);
+  transform: scale(1.1);
+}
+
+.confession-react-btn.pop-anim {
+  animation: reactionPop 0.4s ease;
+  background: #fae3b4;
+}
+
+@keyframes reactionPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.reaction-emoji {
+  font-size: 12px;
+}
+
+.reaction-count {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4a3520;
+}
+
+/* =========================================================
+   COMPOSER MODAL (Hang on Wall)
+   ========================================================= */
+
+.confession-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 5, 2, 0.75);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.confession-modal-container {
+  width: 100%;
+  max-width: 580px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(139, 106, 63, 0.65);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    inset 0 0 40px rgba(139, 106, 63, 0.1);
+  padding: 28px 28px 24px;
+  position: relative;
+  animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.composer-pin-accent {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 26px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
+}
+
+.confession-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px dashed rgba(139, 106, 63, 0.35);
+  padding-bottom: 12px;
+}
+
+.confession-modal-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #3b2a18;
+  margin: 0 0 4px;
+}
+
+.confession-modal-subtitle {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 14px;
+  color: #6e5330;
+  font-style: italic;
+  margin: 0;
+}
+
+.confession-modal-close-btn {
+  border: none;
+  background: rgba(90, 66, 34, 0.1);
+  color: #4a3520;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.confession-modal-close-btn:hover {
+  background: rgba(90, 66, 34, 0.2);
+}
+
+.confession-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.composer-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.composer-label {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #4a3520;
+}
+
+.composer-sublabel {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5a4222;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.composer-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.composer-cat-pill {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(139, 106, 63, 0.4);
+  color: #4a3520;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.composer-cat-pill.active {
+  background: #3b2a18;
+  color: #fff;
+  border-color: #3b2a18;
+  font-weight: 600;
+}
+
+.composer-textarea-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.composer-word-indicator {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2d6a4f;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(45, 106, 79, 0.3);
+}
+
+.composer-word-indicator.near {
+  color: #b45309;
+  border-color: rgba(180, 83, 9, 0.4);
+}
+
+.composer-word-indicator.over {
+  color: #b91c1c;
+  background: #fee2e2;
+  border-color: #ef4444;
+  font-weight: 700;
+}
+
+.composer-textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(139, 106, 63, 0.5);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #2e2010;
+  outline: none;
+  resize: vertical;
+}
+
+.composer-textarea:focus {
+  border-color: #3b2a18;
+  box-shadow: 0 0 0 2px rgba(59, 42, 24, 0.15);
+}
+
+.composer-textarea::placeholder {
+  color: #8c6e48;
+  font-style: italic;
+}
+
+.composer-customizations {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.35);
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(139, 106, 63, 0.25);
+}
+
+.composer-swatches {
+  display: flex;
+  gap: 6px;
+}
+
+.composer-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(90, 66, 34, 0.4);
+  cursor: pointer;
+  padding: 0;
+}
+
+.composer-swatch.selected {
+  border: 2.5px solid #3b2a18;
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.composer-styles {
+  display: flex;
+  gap: 6px;
+}
+
+.composer-style-btn {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(139, 106, 63, 0.3);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 12.5px;
+  cursor: pointer;
+  color: #4a3520;
+}
+
+.composer-style-btn.selected {
+  background: #3b2a18;
+  color: #fff;
+  border-color: #3b2a18;
+}
+
+.composer-anonymity-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(45, 106, 79, 0.1);
+  border: 1px solid rgba(45, 106, 79, 0.3);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.badge-icon {
+  font-size: 16px;
+}
+
+.badge-text {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 13px;
+  color: #1b4332;
+  line-height: 1.4;
+}
+
+.composer-error-banner {
+  background: #fee2e2;
+  border: 1px solid #ef4444;
+  color: #991b1b;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 13.5px;
+}
+
+.confession-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.btn-secondary {
+  background: rgba(90, 66, 34, 0.1);
+  border: 1px solid rgba(90, 66, 34, 0.3);
+  color: #4a3520;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background: rgba(90, 66, 34, 0.2);
+}
+
+.btn-hang-confession {
+  background: linear-gradient(135deg, #d4af37, #9b7222);
+  color: #fff;
+  border: none;
+  padding: 9px 24px;
+  border-radius: 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn-hang-confession:hover:not(:disabled) {
+  background: linear-gradient(135deg, #e4c251, #ad8127);
+  transform: translateY(-1px);
+}
+
+.btn-hang-confession:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Empty & Loading states */
+
+.wall-loading-grid {
+  column-count: 4;
+  column-gap: 22px;
+}
+
+.wall-skeleton-card {
+  break-inside: avoid;
+  margin-bottom: 24px;
+  height: 180px;
+  background: rgba(243, 230, 196, 0.2);
+  border-radius: 6px;
+  border: 1px dashed rgba(212, 175, 55, 0.3);
+  animation: pulseSkeleton 1.5s infinite ease-in-out;
+}
+
+@keyframes pulseSkeleton {
+  0% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+  100% { opacity: 0.3; }
+}
+
+.wall-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: rgba(26, 17, 8, 0.75);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 16px;
+  padding: 48px 24px;
+  margin: 40px auto;
+  max-width: 540px;
+}
+
+.empty-wall-icon {
+  font-size: 44px;
+  margin-bottom: 12px;
+}
+
+.empty-wall-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fbf5e5;
+  margin: 0 0 8px;
+}
+
+.empty-wall-text {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 15px;
+  color: #d1be9a;
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.btn-hang-first {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #d4af37, #9b7222);
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wall-error-state {
+  text-align: center;
+  background: rgba(50, 15, 15, 0.75);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  border-radius: 12px;
+  padding: 32px 20px;
+  color: #fecaca;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 16px;
+  max-width: 500px;
+  margin: 40px auto;
+}
+
+.error-detail {
+  display: block;
+  font-size: 13px;
+  color: #fca5a5;
+  margin: 8px 0 16px;
+}
+
+.btn-retry-wall {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-family: "EB Garamond", Georgia, serif;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* States */
 
 .state-msg {
   text-align: center;
@@ -381,4 +1622,3 @@
   max-width: 500px;
   margin: 60px auto 0;
 }
-

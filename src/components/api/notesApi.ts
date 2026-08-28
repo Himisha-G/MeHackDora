@@ -1,4 +1,24 @@
-const BASE_URL = "http://localhost:5000/api/notes";
+function getBaseUrl(): string {
+  const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+  if (envUrl) {
+    let url = envUrl;
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+      url = `http://${url}`;
+    }
+    return `${url.replace(/\/+$/, "")}/notes`;
+  }
+
+  if (typeof window !== "undefined") {
+    if (window.location.hostname === "localhost") {
+      return "http://localhost:5050/api/notes";
+    }
+    if (window.location.hostname === "127.0.0.1") {
+      return "http://127.0.0.1:5050/api/notes";
+    }
+  }
+
+  return "/api/notes";
+}
 
 async function handle(res: Response) {
   if (!res.ok) {
@@ -28,29 +48,36 @@ export const notesApi = {
       params.set("search", search);
     }
 
-    return fetch(`${BASE_URL}?${params.toString()}`).then(handle);
+    const baseUrl = getBaseUrl();
+    return fetch(`${baseUrl}?${params.toString()}`).then(handle);
   },
 
-  create: (note: unknown) =>
-    fetch(BASE_URL, {
+  create: (note: unknown) => {
+    const baseUrl = getBaseUrl();
+    return fetch(baseUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(note),
-    }).then(handle),
+    }).then(handle);
+  },
 
-  update: (id: string, updates: unknown) =>
-    fetch(`${BASE_URL}/${id}`, {
+  update: (id: string, updates: unknown) => {
+    const baseUrl = getBaseUrl();
+    return fetch(`${baseUrl}/${id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(updates),
-    }).then(handle),
+    }).then(handle);
+  },
 
-  remove: (id: string, { hard = false }: { hard?: boolean } = {}) =>
-    fetch(`${BASE_URL}/${id}${hard ? "?hard=true" : ""}`, {
+  remove: (id: string, { hard = false }: { hard?: boolean } = {}) => {
+    const baseUrl = getBaseUrl();
+    return fetch(`${baseUrl}/${id}${hard ? "?hard=true" : ""}`, {
       method: "DELETE",
-    }).then(handle),
+    }).then(handle);
+  },
 };

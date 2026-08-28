@@ -1,9 +1,7 @@
-import dotenv from "dotenv";
-dotenv.config();
-
+import "dotenv/config";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-const backendPort = process.env.PORT || "5050";
+const backendPort = process.env["PORT"] || "5050";
 
 export default defineConfig({
   tanstackStart: {

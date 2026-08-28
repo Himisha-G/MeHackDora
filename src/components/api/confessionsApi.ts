@@ -28,16 +28,16 @@ export type CreateConfessionInput = {
 };
 
 function getBackendUrl(): string {
-  const envApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+  const envApiUrl = (import.meta.env["VITE_API_URL"] as string | undefined)?.trim();
   if (envApiUrl) {
     let url = envApiUrl;
     if (!url.startsWith("http://") && !url.startsWith("https://")) {
-      url = `https://${url}`;
+      url = `http://${url}`;
     }
     return `${url.replace(/\/+$/, "")}/confessions`;
   }
 
-  const envAuthUrl = (import.meta.env.VITE_AUTH_BACKEND_URL as string | undefined)?.trim();
+  const envAuthUrl = (import.meta.env["VITE_AUTH_BACKEND_URL"] as string | undefined)?.trim();
   if (envAuthUrl) {
     let url = envAuthUrl;
     if (!url.startsWith("http://") && !url.startsWith("https://")) {

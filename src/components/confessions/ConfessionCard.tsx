@@ -69,7 +69,15 @@ export default function ConfessionCard({
     }
   }, [confession.createdAt]);
 
-  const categoryStyle = CATEGORY_COLORS[confession.category] || CATEGORY_COLORS.General;
+  const defaultStyle = {
+    bg: "rgba(107, 114, 128, 0.12)",
+    text: "#374151",
+    border: "rgba(107, 114, 128, 0.25)",
+  };
+  const categoryStyle =
+    (CATEGORY_COLORS[confession.category] as
+      | { bg: string; text: string; border: string }
+      | undefined) || defaultStyle;
 
   const handleReaction = (type: "candle" | "hug" | "support") => {
     setReactedType(type);

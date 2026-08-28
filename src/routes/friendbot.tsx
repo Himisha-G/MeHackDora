@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import friendBotBg from "@/assets/friendBot-bg.png";
 import { AIAccessModal } from "@/components/AIAccessModal";
 import { useAIAccess } from "@/hooks/useAIAccess";
@@ -293,6 +294,39 @@ function FriendBotWorld() {
           pointerEvents: "none",
         }}
       />
+      {/* Top back navigation */}
+      <div
+        style={{
+          position: "absolute",
+          left: "clamp(16px, 4vw, 32px)",
+          top: "clamp(16px, 4vw, 32px)",
+          zIndex: 30,
+        }}
+      >
+        <Link
+          to="/"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "8px",
+            borderRadius: "9999px",
+            border: "1px solid rgba(255,255,255,0.25)",
+            background: "rgba(0,0,0,0.45)",
+            padding: "8px 16px",
+            fontSize: "13px",
+            fontWeight: 600,
+            color: "#fff",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            textDecoration: "none",
+            boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
+            transition: "all 0.2s ease",
+          }}
+        >
+          <ArrowLeft size={16} />
+          <span>Back to village</span>
+        </Link>
+      </div>
 
       {/* Main content */}
       <div

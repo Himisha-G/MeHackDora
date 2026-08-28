@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Bot, HeartHandshake, Sparkle, Users, Loader2 } from "lucide-react";
 import villageAsset from "@/assets/village.png";
@@ -165,7 +165,68 @@ function VillageHome() {
           </p>
         </header>
 
+        {/* Mobile Island Quick Navigator — Only visible on mobile screens (< md) */}
+        <div className="absolute inset-x-4 bottom-14 z-30 flex flex-col gap-2.5 md:hidden">
+          <p className="text-center text-[11px] font-bold uppercase tracking-widest text-village-cream/80 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+            ✦ Tap an island to enter ✦
+          </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Link
+              to="/guidebot"
+              className="flex items-center gap-2.5 rounded-2xl border border-village-mint/40 bg-village-ink/85 p-3 shadow-lg backdrop-blur-md transition-transform active:scale-95"
+            >
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-village-mint/20 text-village-mint">
+                <Bot className="size-5" />
+              </div>
+              <div className="min-w-0 text-left">
+                <div className="text-xs font-bold text-village-cream">GuideBot</div>
+                <div className="truncate text-[10px] text-village-cream/60">Guidance</div>
+              </div>
+            </Link>
+
+            <Link
+              to="/connect"
+              className="flex items-center gap-2.5 rounded-2xl border border-amber-400/40 bg-village-ink/85 p-3 shadow-lg backdrop-blur-md transition-transform active:scale-95"
+            >
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-400">
+                <Users className="size-5" />
+              </div>
+              <div className="min-w-0 text-left">
+                <div className="text-xs font-bold text-village-cream">Connect</div>
+                <div className="truncate text-[10px] text-village-cream/60">Lantern Pagoda</div>
+              </div>
+            </Link>
+
+            <Link
+              to="/friendbot"
+              className="flex items-center gap-2.5 rounded-2xl border border-village-rose/40 bg-village-ink/85 p-3 shadow-lg backdrop-blur-md transition-transform active:scale-95"
+            >
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-village-rose/20 text-village-rose">
+                <HeartHandshake className="size-5" />
+              </div>
+              <div className="min-w-0 text-left">
+                <div className="text-xs font-bold text-village-cream">FriendBot</div>
+                <div className="truncate text-[10px] text-village-cream/60">A listening ear</div>
+              </div>
+            </Link>
+
+            <Link
+              to="/activity-zone"
+              className="flex items-center gap-2.5 rounded-2xl border border-village-lilac/40 bg-village-ink/85 p-3 shadow-lg backdrop-blur-md transition-transform active:scale-95"
+            >
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-village-lilac/20 text-village-lilac">
+                <Sparkle className="size-5" />
+              </div>
+              <div className="min-w-0 text-left">
+                <div className="text-xs font-bold text-village-cream">ActivityZone</div>
+                <div className="truncate text-[10px] text-village-cream/60">Read & Color</div>
+              </div>
+            </Link>
+          </div>
+        </div>
+
         <div
+          className="hidden md:block"
           style={{
             opacity: Math.max(1 - scrollY / 300, 0),
             transition: "opacity 0.2s ease-out",

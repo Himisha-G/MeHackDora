@@ -413,8 +413,8 @@ function ConnectWorld() {
       {/* -------------------------------------------------------------- */}
 
       {showChatRoom && (
-        <section className="absolute inset-0 z-20 flex items-end justify-center p-4 sm:items-center sm:justify-end sm:p-8">
-          <div className="flex h-[75vh] max-h-[560px] w-full max-w-sm flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#2b1b13]/85 shadow-2xl backdrop-blur-lg">
+        <section className="absolute inset-0 z-20 flex items-center justify-center p-3 pt-16 sm:items-center sm:justify-end sm:p-8">
+          <div className="flex h-[82dvh] max-h-[620px] w-full max-w-sm flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#2b1b13]/90 shadow-2xl backdrop-blur-lg">
             <header className="flex shrink-0 items-center justify-between border-b border-white/10 bg-black/10 px-4 py-3 sm:px-5">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-amber-300">

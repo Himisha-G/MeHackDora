@@ -506,39 +506,33 @@ function ColoringPage() {
   };
 
   /* ------------------------------------------------------------------------ */
-  /*                              CANVAS CLICK                                */
+  /*                              CANVAS INTERACTION                          */
   /* ------------------------------------------------------------------------ */
 
-  const handleCanvasClick = (event: MouseEvent<HTMLCanvasElement>) => {
+  const handleInteractionAt = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
-
     if (!canvas) return;
-
     if (!isMatched || !side) return;
 
     const rect = canvas.getBoundingClientRect();
-
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
 
-    const x = (event.clientX - rect.left) * scaleX;
-    const y = (event.clientY - rect.top) * scaleY;
+    const x = (clientX - rect.left) * scaleX;
+    const y = (clientY - rect.top) * scaleY;
 
     if (Math.abs(x - canvas.width / 2) < 5) {
       return;
     }
 
     const clickedSide: Side = x < canvas.width / 2 ? "left" : "right";
-
     if (clickedSide !== side) {
       return;
     }
 
     if (tool === "fill") {
       floodFill(canvas, x, y, selectedColor, side);
-
       saveHistory();
-
       sendEvent({
         type: "fill",
         x,
@@ -546,21 +540,29 @@ function ColoringPage() {
         color: selectedColor,
         side,
       });
-
       return;
     }
 
     if (tool === "eraser") {
       eraseAt(x, y);
-
       saveHistory();
-
       sendEvent({
         type: "eraser",
         x,
         y,
         side,
       });
+    }
+  };
+
+  const handleCanvasClick = (event: MouseEvent<HTMLCanvasElement>) => {
+    handleInteractionAt(event.clientX, event.clientY);
+  };
+
+  const handleCanvasTouch = (event: React.TouchEvent<HTMLCanvasElement>) => {
+    const touch = event.touches[0] || event.changedTouches[0];
+    if (touch) {
+      handleInteractionAt(touch.clientX, touch.clientY);
     }
   };
 
@@ -881,7 +883,8 @@ function ColoringPage() {
                 <canvas
                   ref={canvasRef}
                   onClick={handleCanvasClick}
-                  className="block aspect-square w-full cursor-crosshair rounded-[1.5rem]"
+                  onTouchStart={handleCanvasTouch}
+                  className="block aspect-square w-full cursor-crosshair rounded-[1.5rem] touch-none"
                 />
 
                 <div

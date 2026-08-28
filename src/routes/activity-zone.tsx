@@ -135,12 +135,11 @@ function ActivityZoneWorld() {
         </div>
 
         {/* =======================================================
-            ACTIVITY SIGNS
+            DESKTOP ACTIVITY SIGNS (Hidden on small mobile screens)
         ======================================================= */}
 
-        <div className="relative min-h-screen w-full">
+        <div className="hidden sm:block relative min-h-screen w-full">
           {/* LIBRARY */}
-
           <ActivitySign
             activity={LIBRARY_ACTIVITY}
             position="left"
@@ -148,12 +147,69 @@ function ActivityZoneWorld() {
           />
 
           {/* COLORING */}
-
           <ActivitySign
             activity={COLORING_ACTIVITY}
             position="right"
             onClick={() => navigate({ to: COLORING_ACTIVITY.href })}
           />
+        </div>
+
+        {/* =======================================================
+            MOBILE ACTIVITY CARDS (Visible on mobile < sm)
+        ======================================================= */}
+        <div className="flex sm:hidden min-h-screen flex-col justify-end px-5 pb-16 pt-24">
+          <div className="mb-6 text-center">
+            <h1 className="font-display text-3xl font-extrabold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+              Activity Zone
+            </h1>
+            <p className="mt-1.5 text-xs text-white/80 drop-shadow">
+              Choose your quiet creative space
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            {/* Card 1: Library */}
+            <button
+              type="button"
+              onClick={() => navigate({ to: LIBRARY_ACTIVITY.href })}
+              className="flex items-center gap-4 rounded-3xl border border-white/30 bg-slate-900/85 p-4 text-left shadow-2xl backdrop-blur-lg transition-transform active:scale-95"
+            >
+              <div className="grid size-14 shrink-0 place-items-center rounded-2xl border-2 border-sky-100 bg-sky-200 shadow-md">
+                <BookOpen className="size-7 text-slate-800" strokeWidth={2.2} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-display text-lg font-bold text-white">Library</span>
+                  <span className="text-amber-300 text-xs">✦</span>
+                </div>
+                <p className="text-xs text-white/70">
+                  Journaling & Wall of Confession
+                </p>
+              </div>
+              <span className="text-white/60 text-lg font-bold">→</span>
+            </button>
+
+            {/* Card 2: Coloring */}
+            <button
+              type="button"
+              onClick={() => navigate({ to: COLORING_ACTIVITY.href })}
+              className="flex items-center gap-4 rounded-3xl border border-white/30 bg-slate-900/85 p-4 text-left shadow-2xl backdrop-blur-lg transition-transform active:scale-95"
+            >
+              <div className="grid size-14 shrink-0 place-items-center rounded-2xl border-2 border-sky-100 bg-sky-200 shadow-md">
+                <Brush className="size-7 text-slate-800" strokeWidth={2.2} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-display text-lg font-bold text-white">Coloring</span>
+                  <span className="text-amber-300 text-xs">✦</span>
+                </div>
+                <p className="text-xs text-white/70">
+                  Color together with a stranger
+                </p>
+              </div>
+              <span className="text-white/60 text-lg font-bold">→</span>
+            </button>
+          </div>
         </div>
       </div>
     </main>

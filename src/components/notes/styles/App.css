@@ -1622,3 +1622,168 @@
   max-width: 500px;
   margin: 60px auto 0;
 }
+
+/* =========================================================
+   RESPONSIVE MEDIA QUERIES FOR MOBILE & TABLET
+   ========================================================= */
+
+@media (max-width: 1024px) {
+  .wall-masonry-grid {
+    column-count: 2 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .app {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+  }
+
+  .library-top-navbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    padding: 12px 14px !important;
+  }
+
+  .nav-left-group {
+    justify-content: space-between !important;
+    width: 100% !important;
+  }
+
+  .library-brand-subtitle {
+    display: none !important;
+  }
+
+  .library-brand-title {
+    font-size: 17px !important;
+  }
+
+  .btn-back-activity {
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+  }
+
+  .library-nav-tabs {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  .nav-tab-btn {
+    flex: 1 !important;
+    justify-content: center !important;
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+  }
+
+  .nav-tab-btn span {
+    font-size: 12.5px !important;
+  }
+
+  /* Hub */
+  .library-hub-container {
+    padding: 24px 16px !important;
+  }
+
+  .hub-title {
+    font-size: 26px !important;
+  }
+
+  .hub-subtitle {
+    font-size: 14.5px !important;
+  }
+
+  .library-hub-options {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+    max-width: 100% !important;
+  }
+
+  .hub-option-card {
+    padding: 24px 20px !important;
+  }
+
+  /* Wall of Confessions */
+  .wall-container {
+    padding: 16px 12px 40px !important;
+  }
+
+  .wall-header-card {
+    flex-direction: column !important;
+    padding: 20px 16px !important;
+    text-align: center !important;
+    gap: 16px !important;
+  }
+
+  .wall-header-title {
+    font-size: 24px !important;
+  }
+
+  .wall-header-desc {
+    font-size: 14px !important;
+  }
+
+  .btn-open-composer {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 12px 20px !important;
+  }
+
+  .wall-controls-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .wall-search-input-wrapper {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .category-filter-pills {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    padding-bottom: 6px !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .wall-masonry-grid {
+    column-count: 1 !important;
+  }
+
+  /* Confession Modal */
+  .confession-modal {
+    width: 95vw !important;
+    max-height: 90dvh !important;
+    padding: 20px 16px !important;
+    margin: 10px !important;
+  }
+
+  .composer-category-chips {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+  }
+
+  .category-chip-btn {
+    padding: 6px 8px !important;
+    font-size: 12px !important;
+  }
+
+  /* Journaling Layout */
+  .journaling-body-layout {
+    flex-direction: column !important;
+    height: auto !important;
+  }
+
+  .main-column {
+    padding: 16px 12px !important;
+    height: auto !important;
+    overflow-y: visible !important;
+  }
+
+  .note-composer-card {
+    margin-bottom: 20px !important;
+  }
+}
+

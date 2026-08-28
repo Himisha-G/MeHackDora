@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import guidebotBg from "@/assets/guidebot-bg.png";
 import { AIAccessModal } from "@/components/AIAccessModal";
 import { useAIAccess } from "@/hooks/useAIAccess";
@@ -286,29 +287,46 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
       }}
     >
       {/* Background overlay */}
-      <div className="absolute inset-0 bg-black/15" />
+      <div className="absolute inset-0 bg-black/25 sm:bg-black/15" />
+
+      {/* Top back navigation */}
+      <div className="absolute left-4 top-4 z-30 sm:left-8 sm:top-8">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/40 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition-all hover:bg-black/60 active:scale-95 sm:text-sm"
+        >
+          <ArrowLeft className="size-4" />
+          <span>Back to village</span>
+        </Link>
+      </div>
 
       {/* GuideBot panel */}
-      <section
-        className="
-          absolute
-          right-[4vw]
-          top-1/2
-          flex
-          h-[82vh]
-          w-[min(470px,38vw)]
-          min-w-[360px]
-          -translate-y-1/2
-          flex-col
-          overflow-hidden
-          rounded-[30px]
-          border
-          border-white/15
-          bg-[#17110d]/65
-          shadow-[0_25px_80px_rgba(0,0,0,0.45)]
-          backdrop-blur-xl
-        "
-      >
+      <div className="relative z-20 flex min-h-screen items-center justify-center p-3 pt-16 sm:p-0">
+        <section
+          className="
+            flex
+            h-[85dvh]
+            w-[94vw]
+            max-w-md
+            flex-col
+            overflow-hidden
+            rounded-[26px]
+            border
+            border-white/15
+            bg-[#17110d]/85
+            shadow-[0_25px_80px_rgba(0,0,0,0.55)]
+            backdrop-blur-xl
+            sm:absolute
+            sm:right-[4vw]
+            sm:top-1/2
+            sm:h-[82vh]
+            sm:w-[min(470px,38vw)]
+            sm:min-w-[360px]
+            sm:-translate-y-1/2
+            sm:rounded-[30px]
+            sm:bg-[#17110d]/65
+          "
+        >
         {/* HEADER */}
         <header
           className="
@@ -670,6 +688,7 @@ Respond as GuideBot: warm, supportive, thoughtful and practical. Help the user u
           </div>
         </div>
       </section>
+      </div>
 
       {showAccessModal && (
         <AIAccessModal

@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   BookOpen,
@@ -34,6 +35,7 @@ const TOKENS = {
 const features = [
   {
     id: "guidebot",
+    href: "/guidebot",
     eyebrow: "WHEN YOU NEED TO BE UNDERSTOOD",
     title: "A place to put your feelings into words.",
     description:
@@ -44,6 +46,7 @@ const features = [
   },
   {
     id: "friendbot",
+    href: "/friendbot",
     eyebrow: "WHEN YOU DON'T NEED ADVICE",
     title: "Sometimes you just need a friend.",
     description:
@@ -54,6 +57,7 @@ const features = [
   },
   {
     id: "activity",
+    href: "/activity-zone",
     eyebrow: "WHEN YOU NEED A LITTLE DISTRACTION",
     title: "Make something. Write something. Feel something.",
     description:
@@ -64,6 +68,7 @@ const features = [
   },
   {
     id: "connect",
+    href: "/connect",
     eyebrow: "WHEN YOU CRAVE REAL CONNECTION",
     title: "Somewhere out there, someone gets it.",
     description:
@@ -267,10 +272,11 @@ export function FeatureSections({
                     <div
                       className={`md:w-1/2 ${isEven ? "md:pl-14" : "md:pr-14"}`}
                     >
-                      <article
+                      <Link
+                        to={feature.href}
                         onMouseEnter={() => onActiveIslandChange(feature.id)}
                         onMouseLeave={() => onActiveIslandChange(null)}
-                        className="group relative overflow-hidden rounded-[1.75rem] border p-7 backdrop-blur-[2px] transition-all duration-500 sm:p-8"
+                        className="group block relative overflow-hidden rounded-[1.75rem] border p-7 backdrop-blur-[2px] transition-all duration-500 sm:p-8"
                         style={{
                           borderColor: isActive
                             ? withAlpha(feature.hue, 0.4)
@@ -317,7 +323,7 @@ export function FeatureSections({
                           Explore this island
                           <ArrowRight className="size-3.5" />
                         </div>
-                      </article>
+                      </Link>
                     </div>
                   </div>
                 );
@@ -350,6 +356,7 @@ export function FeatureSections({
             {[
               {
                 title: "Library of Thoughts",
+                href: "/notes",
                 copy: "A private little corner for everything that's been on your mind. Journal about your day, leave yourself a note, or simply write without worrying about how it sounds.",
                 foot: "A quiet place for your thoughts.",
                 icon: BookOpen,
@@ -357,6 +364,7 @@ export function FeatureSections({
               },
               {
                 title: "Draw With a Stranger",
+                href: "/coloring",
                 copy: "Pick up a color and create something alongside someone you've never met. You don't need to share your name, your story, or anything about yourself. Just make something together.",
                 foot: "Two strangers. One little drawing.",
                 icon: Palette,
@@ -365,9 +373,10 @@ export function FeatureSections({
             ].map((card) => {
               const Icon = card.icon;
               return (
-                <div
+                <Link
                   key={card.title}
-                  className="group rounded-[1.75rem] border p-8 backdrop-blur-[2px] transition-all duration-500 hover:-translate-y-1 sm:p-10"
+                  to={card.href}
+                  className="group block rounded-[1.75rem] border p-8 backdrop-blur-[2px] transition-all duration-500 hover:-translate-y-1 sm:p-10"
                   style={{
                     borderColor: "rgba(244,239,227,0.08)",
                     backgroundColor: "rgba(244,239,227,0.035)",
@@ -393,12 +402,15 @@ export function FeatureSections({
                   </p>
 
                   <div
-                    className="mt-7 text-sm font-medium"
+                    className="mt-7 flex items-center justify-between text-sm font-medium"
                     style={{ color: withAlpha(card.hue, 0.9) }}
                   >
-                    {card.foot}
+                    <span>{card.foot}</span>
+                    <span className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-village-cream/40 transition-all group-hover:text-village-cream/80">
+                      Open <span>→</span>
+                    </span>
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>
